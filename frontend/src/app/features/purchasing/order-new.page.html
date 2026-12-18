@@ -1,0 +1,127 @@
+<section class="restock">
+  <header class="restock__header">
+    <div>
+      <h1 class="restock__title">{{ t('screens.new_purchase_order') }}</h1>
+      <p class="restock__hint">{{ t('hints.new_purchase_order') }}</p>
+    </div>
+    <ol class="steps">
+      @for (step of steps(); track step.id; let index = $index) {
+        <li class="steps__item" [class.steps__item--done]="step.done">
+          <span class="steps__dot">
+            @if (step.done) {
+              <mat-icon class="steps__check">check</mat-icon>
+            } @else {
+              {{ index + 1 }}
+            }
+          </span>
+          {{ t('fields.' + step.id) }}
+        </li>
+      }
+    </ol>
+  </header>
+
+  <div class="restock__body">
+    <div class="shelfboard">
+      <div class="shelfboard__toolbar">
+        <label class="shelfboard__search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input #box class="shelfboard__input" type="search" [placeholder]="t('actions.search')" [attr.aria-label]="t('actions.search')" (input)="term.set(box.value)" />
+        </label>
+        <button type="button" class="toggle" [class.toggle--on]="onlyLow()" [attr.aria-pressed]="onlyLow()" (click)="onlyLow.set(!onlyLow())">
+          {{ t('fields.low_stock') }} · {{ lowCount() }}
+        </button>
+        @if (lowCount()) {
+          <button matButton="filled" type="button" (click)="addAllLow()">
+            <mat-icon>auto_awesome</mat-icon>{{ t('actions.restock_all') }}
+          </button>
+        }
+      </div>
+
+      <ul class="shelfboard__grid">
+        @for (entry of shelf(); track entry.item.productId) {
+          <li>
+            <button type="button" class="product" [class.product--picked]="entry.picked" [class.product--low]="entry.item.suggested" (click)="add(entry.item)">
+              <span class="product__name">{{ entry.item.name }}</span>
+              <span class="product__stock">{{ t('messages.in_stock', { quantity: entry.item.stock }) }}</span>
+              <span class="product__meter" aria-hidden="true"><span class="product__level" [style.width.%]="entry.level"></span></span>
+              <span class="product__suggestion">
+                @if (entry.item.suggested) {
+                  {{ t('messages.suggested', { quantity: entry.item.suggested, presentation: entry.item.preferred.name }) }}
+                } @else {
+                  {{ entry.item.preferred.name }}
+                }
+              </span>
+              <span class="product__add" aria-hidden="true"><mat-icon>{{ entry.picked ? 'check' : 'add' }}</mat-icon></span>
+            </button>
+          </li>
+        } @empty {
+          <li class="shelfboard__empty">{{ t('messages.empty') }}</li>
+        }
+      </ul>
+    </div>
+
+    <aside class="sheet">
+      <h2 class="sheet__title">{{ t('fields.order') }}</h2>
+
+      <p class="sheet__label" id="supplier-label">{{ t('fields.supplier') }}</p>
+      <div class="sheet__choices" role="group" aria-labelledby="supplier-label">
+        @for (supplier of suppliers(); track supplier.id) {
+          <button type="button" class="pick" [class.pick--on]="supplierId() === supplier.id" [attr.aria-pressed]="supplierId() === supplier.id" (click)="supplierId.set(supplier.id)">
+            <span class="pick__initial" aria-hidden="true">{{ $any(supplier['name']).charAt(0) }}</span>{{ supplier['name'] }}
+          </button>
+        }
+      </div>
+
+      <p class="sheet__label" id="delivery-label">{{ t('fields.expected_date') }}</p>
+      <div class="sheet__choices" role="group" aria-labelledby="delivery-label">
+        @for (delivery of deliveries; track delivery.id) {
+          <button type="button" class="pick" [class.pick--on]="expected() === delivery.date" [attr.aria-pressed]="expected() === delivery.date" (click)="expected.set(delivery.date)">
+            {{ t('fields.' + delivery.id) }}
+          </button>
+        }
+        <input #date class="sheet__date" type="date" [value]="expected()" [attr.aria-label]="t('fields.expected_date')" (input)="expected.set(date.value)" />
+      </div>
+
+      <ul class="sheet__lines">
+        @for (line of rows(); track line.item.productId) {
+          <li class="line">
+            <span class="line__name">{{ line.item.name }}</span>
+            <button matIconButton type="button" class="line__remove" [attr.aria-label]="t('actions.remove_line')" (click)="remove(line.item.productId)">
+              <mat-icon>close</mat-icon>
+            </button>
+            <select #presentation class="line__select" [attr.aria-label]="t('fields.presentation')" (change)="setPresentation(line, presentation.value)">
+              @for (option of line.item.presentations; track option.id) {
+                <option [value]="option.id" [selected]="option.id === line.presentation.id">{{ option.name }}</option>
+              }
+            </select>
+            <span class="stepper">
+              <button type="button" class="stepper__button" [attr.aria-label]="t('actions.less')" (click)="setQuantity(line.item.productId, line.quantity - 1)">−</button>
+              <input #quantity class="stepper__value" inputmode="numeric" [value]="line.quantity" [attr.aria-label]="t('fields.quantity')" (change)="setQuantity(line.item.productId, +quantity.value)" />
+              <button type="button" class="stepper__button" [attr.aria-label]="t('actions.more')" (click)="setQuantity(line.item.productId, line.quantity + 1)">+</button>
+            </span>
+            <label class="line__cost" [class.line__cost--missing]="!line.valid">
+              <span>$</span>
+              <input #cost class="line__input" inputmode="decimal" [value]="line.cost" [placeholder]="t('fields.unit_cost')" [attr.aria-label]="t('fields.unit_cost')" (input)="setCost(line.item.productId, cost.value)" />
+            </label>
+            <span class="line__total">{{ money(line.total) }}</span>
+          </li>
+        } @empty {
+          <li class="sheet__empty">
+            <mat-icon class="sheet__empty-icon" aria-hidden="true">shopping_basket</mat-icon>
+            {{ t('messages.pick_products') }}
+          </li>
+        }
+      </ul>
+
+      <p class="sheet__total" aria-live="polite">
+        <span>{{ t('fields.total') }}</span><strong>{{ money(total()) }}</strong>
+      </p>
+      <div class="sheet__actions">
+        <button matButton="outlined" type="button" [disabled]="!ready()" (click)="save(false)">{{ t('actions.save_draft') }}</button>
+        <button matButton="filled" type="button" [disabled]="!ready()" (click)="save(true)">
+          <mat-icon>send</mat-icon>{{ t('actions.save_and_send') }}
+        </button>
+      </div>
+    </aside>
+  </div>
+</section>

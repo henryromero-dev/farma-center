@@ -1,0 +1,170 @@
+<section class="page dashboard">
+  <header>
+    <h1 class="page__title">{{ greeting() }}</h1>
+    <p class="hint">{{ auth.branch()?.name }} · {{ t('messages.last_30_days') }}</p>
+  </header>
+
+  <div class="bento">
+    <article class="tile hero">
+      <p class="hero__label">{{ t('fields.sales_total') }}</p>
+      <p class="hero__total">
+        {{ hero().total }}
+        @if (hero().change !== null) {
+          <span class="trend trend--on-dark">
+            <mat-icon class="trend__icon">{{ hero().change! >= 0 ? 'north_east' : 'south_east' }}</mat-icon>
+            {{ hero().change }}% {{ t('messages.vs_previous') }}
+          </span>
+        }
+      </p>
+
+      <ul class="hero__pulse" [attr.aria-label]="t('fields.by_day')">
+        @for (bar of bars(); track bar.day) {
+          <li
+            class="hero__beat"
+            tabindex="0"
+            [matTooltip]="date(bar.day) + ' · ' + money(bar.total)"
+            [attr.aria-label]="date(bar.day) + ': ' + money(bar.total)"
+          >
+            <span class="hero__bar" [style.height.%]="bar.height"></span>
+          </li>
+        }
+      </ul>
+
+      <dl class="hero__facts">
+        @for (fact of hero().facts; track fact.label) {
+          <div class="hero__fact">
+            <dt class="hero__term">{{ t('fields.' + fact.label) }}</dt>
+            <dd class="hero__value">
+              {{ fact.value }}
+              @if (fact.change !== null) {
+                <span class="hero__change">{{ fact.change >= 0 ? '+' : '' }}{{ fact.change }}%</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </article>
+
+    <nav class="launch" [attr.aria-label]="t('fields.quick_actions')">
+      @for (screen of quick(); track screen.id; let first = $first) {
+        <button type="button" class="launch__key" [class.launch__key--primary]="first" (click)="open(screen.id)">
+          <mat-icon class="launch__icon">{{ screen.icon }}</mat-icon>
+          <span class="launch__name">{{ t('screens.' + screen.id) }}</span>
+          <mat-icon class="launch__arrow">arrow_forward</mat-icon>
+        </button>
+      }
+    </nav>
+
+    <article class="tile tile--calendar">
+      <header class="tile__header">
+        <h2 class="tile__title">{{ t('fields.sales_calendar') }}</h2>
+        @if (bestDay(); as best) {
+          <p class="tile__note">{{ t('messages.best_day', { date: date(best.day), total: money(best.total) }) }}</p>
+        }
+      </header>
+      <div class="calendar">
+        @for (weekday of weekdays; track weekday) {
+          <span class="calendar__weekday" aria-hidden="true">{{ weekday }}</span>
+        }
+        @for (week of weeks(); track $index) {
+          @for (day of week; track $index) {
+            @if (day) {
+              <div
+                class="calendar__day"
+                tabindex="0"
+                [class]="'calendar__day calendar__day--' + day.level"
+                [matTooltip]="date(day.day) + ' · ' + money(day.total) + ' · ' + t('fields.sales_count') + ' ' + day.sales"
+                [attr.aria-label]="date(day.day) + ': ' + money(day.total)"
+              >
+                <span class="calendar__number">{{ +day.day.slice(8) }}</span>
+                <span class="calendar__total">{{ day.total ? compact(day.total) : '' }}</span>
+              </div>
+            } @else {
+              <span></span>
+            }
+          }
+        }
+      </div>
+    </article>
+
+    <article class="tile tile--expiry">
+      <header class="tile__header">
+        <h2 class="tile__title">{{ t('fields.expiry_horizon') }}</h2>
+        <button type="button" class="tile__link" (click)="open('alerts')">{{ t('actions.view') }}</button>
+      </header>
+      <ol class="horizon">
+        @for (bucket of buckets(); track bucket.id) {
+          <li class="horizon__stop" [class]="'horizon__stop horizon__stop--' + bucket.id" [class.horizon__stop--empty]="!bucket.lots">
+            <span class="horizon__count">{{ bucket.lots }}</span>
+            <span class="horizon__label">{{ t('fields.' + bucket.id) }}</span>
+            <span class="horizon__units">{{ t('fields.units_sold', { count: bucket.units }) }}</span>
+          </li>
+        }
+      </ol>
+      <ul class="urgent">
+        @for (lot of urgent(); track lot.lot + lot.name) {
+          <li class="urgent__item">
+            <mat-icon class="urgent__icon">event_busy</mat-icon>
+            <span class="urgent__name">{{ lot.name }}</span>
+            <span class="urgent__detail">{{ t('fields.lot') }} {{ lot.lot }} · {{ date(lot.expiry) }}</span>
+          </li>
+        } @empty {
+          <li class="tile__empty">{{ t('messages.all_good') }}</li>
+        }
+      </ul>
+    </article>
+
+    <article class="tile tile--third">
+      <header class="tile__header">
+        <h2 class="tile__title">{{ t('fields.shelf_levels') }}</h2>
+      </header>
+      <ul class="shelf">
+        @for (item of shelves(); track item.name) {
+          <li class="shelf__item">
+            <span class="shelf__bottle" aria-hidden="true"><span class="shelf__fill" [style.height.%]="item.level"></span></span>
+            <span class="shelf__name">{{ item.name }}</span>
+            <span class="shelf__detail">{{ t('messages.of_minimum', { quantity: item.quantity, minimum: item.minimum }) }}</span>
+          </li>
+        } @empty {
+          <li class="tile__empty">{{ t('messages.all_good') }}</li>
+        }
+      </ul>
+    </article>
+
+    <article class="tile tile--third">
+      <header class="tile__header">
+        <h2 class="tile__title">{{ t('fields.top_products') }}</h2>
+      </header>
+      <ol class="podium">
+        @for (product of products(); track product.name; let index = $index) {
+          <li class="podium__item" [class.podium__item--first]="index === 0">
+            <span class="podium__fill" aria-hidden="true" [style.width.%]="product.percent"></span>
+            <span class="podium__position">{{ index + 1 }}</span>
+            <span class="podium__name">{{ product.name }}</span>
+            <span class="podium__value">{{ money(product.total) }}</span>
+          </li>
+        } @empty {
+          <li class="tile__empty">{{ t('messages.no_sales') }}</li>
+        }
+      </ol>
+    </article>
+
+    <article class="tile tile--third">
+      <header class="tile__header">
+        <h2 class="tile__title">{{ t('fields.by_method') }}</h2>
+      </header>
+      <ul class="mix">
+        @for (row of methods(); track row.method) {
+          <li class="mix__item">
+            <span class="mix__percent">{{ row.percent.toFixed(0) }}<small>%</small></span>
+            <span class="mix__name">{{ t('enums.' + row.method) }}</span>
+            <span class="mix__value">{{ money(row.value) }}</span>
+            <span class="mix__meter" aria-hidden="true"><span class="mix__fill" [style.width.%]="row.percent"></span></span>
+          </li>
+        } @empty {
+          <li class="tile__empty">{{ t('messages.no_sales') }}</li>
+        }
+      </ul>
+    </article>
+  </div>
+</section>

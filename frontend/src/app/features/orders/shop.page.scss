@@ -1,0 +1,233 @@
+@use '../../../styles/index' as *;
+
+// Soft corners and no card borders; !important outranks the global square reset.
+$card: 12px;
+$inner: 8px;
+
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: $spacing-md;
+  align-items: start;
+  padding: $spacing-lg;
+
+  @include respond-below($breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__main {
+    @include flex-column($spacing-md);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: 24px;
+    font-weight: $font-weight-black;
+    color: $color-ink;
+  }
+
+  &__hint {
+    margin: $spacing-2xs 0 0;
+    color: $color-text-muted;
+  }
+
+  &__search {
+    @include flex-row($spacing-sm);
+    height: 52px;
+    padding: 0 $spacing-md;
+    color: $color-text-muted;
+    background: $color-bg-card;
+    border-radius: $card !important;
+
+    &:focus-within {
+      outline: 2px solid $color-primary;
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: $font-size-lg;
+    color: $color-text;
+    background: none;
+    border: 0;
+    outline: 0;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: $spacing-sm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    @include empty-state;
+  }
+}
+
+.offer {
+  @include flex-column($spacing-2xs);
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border-radius: $card !important;
+
+  &__badge {
+    display: grid;
+    place-items: center;
+    height: 88px;
+    margin-bottom: $spacing-xs;
+    font-family: $font-family-display;
+    font-size: 36px;
+    font-weight: $font-weight-black;
+    color: $color-primary-dark;
+    background: $color-primary-soft;
+    border-radius: $inner !important;
+  }
+
+  &__name {
+    font-weight: $font-weight-bold;
+    color: $color-ink;
+  }
+
+  &__presentation {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__price {
+    margin-top: auto;
+    font-family: $font-family-display;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-black;
+  }
+
+  &__add,
+  &__note {
+    @include flex-row($spacing-xs);
+    justify-content: center;
+    min-height: 40px;
+    border-radius: $inner !important;
+  }
+
+  &__add {
+    @include button-reset;
+    font-weight: $font-weight-semibold;
+    color: var(--mat-sys-on-primary);
+    background: $color-primary-dark;
+  }
+
+  &__note {
+    font-size: $font-size-xs;
+    color: var(--color-warning);
+    background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  }
+
+  &__note-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.basket {
+  @include flex-column($spacing-sm);
+  position: sticky;
+  top: $spacing-md;
+  padding: $spacing-lg;
+  background: $color-bg-card;
+  border-radius: $card !important;
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-black;
+    color: $color-ink;
+  }
+
+  &__lines {
+    @include flex-column($spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__line {
+    @include flex-row($spacing-sm);
+    justify-content: space-between;
+    padding: $spacing-xs $spacing-sm;
+    background: $color-bg;
+    border-radius: $inner !important;
+  }
+
+  &__name {
+    @include flex-column(0);
+    font-weight: $font-weight-semibold;
+
+    small {
+      font-weight: $font-weight-regular;
+      color: $color-text-muted;
+    }
+  }
+
+  &__stepper {
+    @include flex-row($spacing-2xs);
+    font-weight: $font-weight-bold;
+
+    button {
+      @include button-reset;
+      width: 30px;
+      height: 30px;
+      font-size: $font-size-lg;
+      background: $color-bg-card;
+      border-radius: $inner !important;
+    }
+  }
+
+  &__empty {
+    padding: $spacing-xl;
+    text-align: center;
+    color: $color-text-light;
+  }
+
+  &__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0;
+
+    strong {
+      font-family: $font-family-display;
+      font-size: 32px;
+      font-weight: $font-weight-black;
+    }
+  }
+
+  &__place {
+    @include button-reset;
+    height: 52px;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-black;
+    color: var(--mat-sys-on-primary);
+    background: $color-primary-dark;
+    border-radius: $card !important;
+
+    &:disabled {
+      cursor: default;
+      color: $color-text-muted;
+      background: $color-bg-tertiary;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-size: $font-size-xs;
+    text-align: center;
+    color: $color-text-muted;
+  }
+}

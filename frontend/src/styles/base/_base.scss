@@ -1,0 +1,108 @@
+@use '../index' as *;
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: $color-bg;
+  color: $color-text;
+  font-family: $font-family;
+  font-size: $font-size-base;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-menu-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-select-panel,
+.mat-mdc-dialog-surface {
+  border: 1px solid $color-input-border;
+}
+
+.mat-mdc-menu-panel {
+  border-radius: 10px !important;
+
+  .mat-mdc-menu-content {
+    padding: 6px;
+  }
+
+  .mat-mdc-menu-item {
+    border-radius: 6px !important;
+  }
+}
+
+.mat-mdc-form-field .mdc-notched-outline__leading {
+  border-radius: 8px 0 0 8px !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-radius: 0 8px 8px 0 !important;
+}
+
+.mat-mdc-slide-toggle {
+  .mdc-switch__track,
+  .mdc-switch__track::before,
+  .mdc-switch__track::after,
+  .mdc-switch__handle,
+  .mdc-switch__handle::before,
+  .mdc-switch__handle::after,
+  .mdc-switch__ripple {
+    border-radius: 999px !important;
+  }
+}
+
+.form-grid > .mat-mdc-slide-toggle {
+  padding: 10px 0;
+}
+
+.mat-pseudo-checkbox {
+  border-radius: 5px !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option[aria-selected] {
+  min-height: 48px;
+  border-radius: 8px !important;
+}
+
+.mat-mdc-button-base,
+.mat-mdc-button-base::before,
+.mat-mdc-button-base .mat-mdc-button-persistent-ripple,
+.mat-mdc-button-base .mat-mdc-button-persistent-ripple::before,
+.mat-mdc-button-base .mat-mdc-button-ripple,
+.mat-mdc-button-base .mat-focus-indicator::before,
+.mat-mdc-button-base .mat-mdc-focus-indicator::before {
+  border-radius: 8px !important;
+}
+
+.product-option,
+.tab-bar__close {
+  border-radius: 8px !important;
+}

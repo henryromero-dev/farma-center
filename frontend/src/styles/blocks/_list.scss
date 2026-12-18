@@ -1,0 +1,213 @@
+@use '../index' as *;
+
+// List screens share the dashboard language; !important outranks the global square reset.
+$card-radius: 12px;
+$inner-radius: 8px;
+
+.list {
+  @include flex-column($spacing-md);
+  padding: $spacing-lg;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-md;
+  }
+
+  &__badge {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: $color-primary-dark;
+    background: $color-primary-soft;
+    border-radius: $card-radius !important;
+  }
+
+  &__heading {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  &__title {
+    @include flex-row($spacing-xs, baseline);
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: 24px;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.02em;
+    color: $color-ink;
+  }
+
+  &__count {
+    padding: 2px $spacing-xs;
+    font-family: $font-family;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0;
+    color: $color-text-muted;
+    background: $color-bg-tertiary;
+    border-radius: $inner-radius !important;
+  }
+
+  &__hint {
+    margin: $spacing-2xs 0 0;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-xs;
+
+    .mat-mdc-button-base {
+      border-radius: $inner-radius !important;
+    }
+  }
+
+  &__card {
+    overflow: hidden;
+    background: $color-bg-card;
+    border-radius: $card-radius !important;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
+    padding: $spacing-sm $spacing-md;
+  }
+
+  &__search {
+    @include flex-row($spacing-xs);
+    flex: 0 1 360px;
+    padding: 0 $spacing-sm;
+    color: $color-text-muted;
+    background: $color-bg;
+    border: 2px solid transparent;
+    border-radius: $inner-radius !important;
+
+    &:focus-within {
+      background: $color-bg-card;
+      border-color: $color-primary;
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    font: inherit;
+    color: $color-text;
+    background: none;
+    border: 0;
+    outline: 0;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 $spacing-md;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  .data-table__wrapper {
+    border: 0;
+    border-radius: 0 !important;
+  }
+
+  .data-table__head {
+    height: 40px;
+  }
+
+  .data-table__cell {
+    height: 56px;
+  }
+
+  .data-table__row:hover {
+    background: $color-primary-soft;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2xs;
+
+  &__chip {
+    @include button-reset;
+    padding: 6px $spacing-sm;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-muted;
+    background: $color-bg;
+    border-radius: $inner-radius !important;
+
+    &--active {
+      color: $color-white;
+      background: $color-nav-bg;
+    }
+  }
+}
+
+.data-table {
+  &__head--numeric,
+  &__cell--numeric {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__primary {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-ink;
+  }
+
+  &__initial {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-family: $font-family-display;
+    font-weight: $font-weight-black;
+    color: $color-primary-dark;
+    background: $color-primary-soft;
+    border-radius: $inner-radius !important;
+  }
+
+  &__row:hover &__initial {
+    background: $color-bg-card;
+  }
+
+  .badge {
+    border-radius: $inner-radius !important;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-xs;
+    padding: $spacing-2xl;
+  }
+
+  &__empty-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    opacity: 0.5;
+  }
+}
+
+.data-table__paginator {
+  background: transparent;
+  color: $color-text-muted;
+}

@@ -1,0 +1,66 @@
+<section class="shop">
+  <div class="shop__main">
+    <header>
+      <h1 class="shop__title">{{ t('screens.shop') }}</h1>
+      <p class="shop__hint">{{ t('messages.shop_hint', { branch: auth.branch()?.name }) }}</p>
+    </header>
+
+    <label class="shop__search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input #box class="shop__input" type="search" [placeholder]="t('actions.search')" [attr.aria-label]="t('actions.search')" (input)="term.set(box.value)" />
+    </label>
+
+    <div class="chips" role="group" [attr.aria-label]="t('fields.category')">
+      @for (name of ['', ...categories()]; track name) {
+        <button type="button" class="chips__chip" [class.chips__chip--active]="category() === name" [attr.aria-pressed]="category() === name" (click)="category.set(name)">
+          {{ name || t('messages.all') }}
+        </button>
+      }
+    </div>
+
+    <ul class="shop__grid">
+      @for (offer of shelf(); track offer.id) {
+        <li class="offer" [class.offer--counter]="offer.counterOnly">
+          <span class="offer__badge" aria-hidden="true">{{ offer.name.charAt(0) }}</span>
+          <span class="offer__name">{{ offer.name }}</span>
+          <span class="offer__presentation">{{ offer.presentation }}</span>
+          <span class="offer__price">{{ money(offer.price) }}</span>
+          @if (offer.counterOnly) {
+            <span class="offer__note"><mat-icon class="offer__note-icon">medical_information</mat-icon>{{ t('messages.counter_only') }}</span>
+          } @else {
+            <button type="button" class="offer__add" (click)="add(offer)">
+              <mat-icon>add_shopping_cart</mat-icon>{{ t('actions.add') }}
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="shop__empty">{{ t('messages.empty') }}</li>
+      }
+    </ul>
+  </div>
+
+  <aside class="basket">
+    <h2 class="basket__title">{{ t('fields.your_order') }}</h2>
+    <ul class="basket__lines">
+      @for (line of lines(); track line.offer.id) {
+        <li class="basket__line">
+          <span class="basket__name">{{ line.offer.name }}<small>{{ line.offer.presentation }}</small></span>
+          <span class="basket__stepper">
+            <button type="button" [attr.aria-label]="t('actions.less')" (click)="add(line.offer, -1)">−</button>
+            <span>{{ line.quantity }}</span>
+            <button type="button" [attr.aria-label]="t('actions.more')" (click)="add(line.offer)">+</button>
+          </span>
+        </li>
+      } @empty {
+        <li class="basket__empty">{{ t('messages.pick_products') }}</li>
+      }
+    </ul>
+    <p class="basket__total" aria-live="polite">
+      <span>{{ t('fields.total') }}</span><strong>{{ money(totals().total) }}</strong>
+    </p>
+    <button type="button" class="basket__place" [disabled]="!lines().length || placing()" (click)="place()">
+      {{ t('actions.place_order') }}
+    </button>
+    <p class="basket__note">{{ t('messages.pay_later') }}</p>
+  </aside>
+</section>

@@ -1,0 +1,1061 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  previewFeatures     = ["partialIndexes"]
+  importFileExtension = "js"
+  moduleFormat        = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model active_ingredients {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id           String                @db.Uuid
+  name                String
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at          DateTime?             @db.Timestamptz(6)
+  tenants             tenants               @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_ingredients product_ingredients[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, name], map: "active_ingredients_tenant_id_name_idx", where: raw("(deleted_at IS NULL)"))
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model audit_logs {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  user_id    String?   @db.Uuid
+  branch_id  String?   @db.Uuid
+  action     String
+  entity     String
+  entity_id  String?   @db.Uuid
+  changes    Json?
+  ip         String?   @db.Inet
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  branches   branches? @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants    tenants   @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users      users?    @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, created_at])
+  @@index([tenant_id, user_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branch_prices {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id             String                @db.Uuid
+  branch_id             String                @db.Uuid
+  presentation_id       String                @db.Uuid
+  sale_price            Decimal               @db.Decimal(14, 4)
+  created_at            DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?             @db.Timestamptz(6)
+  branches              branches              @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants               tenants               @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_presentations product_presentations @relation(fields: [tenant_id, presentation_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, branch_id, presentation_id], map: "branch_prices_tenant_id_branch_id_presentation_id_idx", where: raw("(deleted_at IS NULL)"))
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, presentation_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branch_products {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String    @db.Uuid
+  branch_id      String    @db.Uuid
+  product_id     String    @db.Uuid
+  min_stock      Decimal   @default(0) @db.Decimal(14, 3)
+  max_stock      Decimal?  @db.Decimal(14, 3)
+  shelf_location String?
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at     DateTime? @db.Timestamptz(6)
+  branches       branches  @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants        tenants   @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products       products  @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, branch_id, product_id], map: "branch_products_tenant_id_branch_id_product_id_idx", where: raw("(deleted_at IS NULL)"))
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, product_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model branches {
+  id                                                                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id                                                          String            @db.Uuid
+  code                                                               String
+  name                                                               String
+  address                                                            String?
+  phone                                                              String?
+  health_license                                                     String?
+  is_active                                                          Boolean           @default(true)
+  created_at                                                         DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at                                                         DateTime          @default(now()) @db.Timestamptz(6)
+  deleted_at                                                         DateTime?         @db.Timestamptz(6)
+  audit_logs                                                         audit_logs[]
+  branch_prices                                                      branch_prices[]
+  branch_products                                                    branch_products[]
+  tenants                                                            tenants           @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cash_registers                                                     cash_registers[]
+  goods_receipts                                                     goods_receipts[]
+  purchase_orders                                                    purchase_orders[]
+  sales                                                              sales[]
+  stock                                                              stock[]
+  stock_movements                                                    stock_movements[]
+  stock_transfers_stock_transfers_tenant_id_from_branch_idTobranches stock_transfers[] @relation("stock_transfers_tenant_id_from_branch_idTobranches")
+  stock_transfers_stock_transfers_tenant_id_to_branch_idTobranches   stock_transfers[] @relation("stock_transfers_tenant_id_to_branch_idTobranches")
+  user_roles                                                         user_roles[]
+
+  @@unique([tenant_id, code], map: "branches_tenant_id_code_idx", where: raw("(deleted_at IS NULL)"))
+  @@unique([tenant_id, id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cash_movements {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id       String        @db.Uuid
+  cash_session_id String        @db.Uuid
+  user_id         String        @db.Uuid
+  amount          Decimal       @db.Decimal(14, 4)
+  reason          String
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  deleted_at      DateTime?     @db.Timestamptz(6)
+  cash_sessions   cash_sessions @relation(fields: [tenant_id, cash_session_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants         tenants       @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           users         @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, cash_session_id])
+  @@index([tenant_id, user_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cash_registers {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id     String         @db.Uuid
+  branch_id     String         @db.Uuid
+  name          String
+  is_active     Boolean        @default(true)
+  created_at    DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime       @default(now()) @db.Timestamptz(6)
+  deleted_at    DateTime?      @db.Timestamptz(6)
+  branches      branches       @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants       tenants        @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cash_sessions cash_sessions?
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cash_sessions {
+  id                                             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id                                      String              @db.Uuid
+  cash_register_id                               String              @db.Uuid
+  opened_by                                      String              @db.Uuid
+  closed_by                                      String?             @db.Uuid
+  status                                         cash_session_status @default(open)
+  opening_amount                                 Decimal             @db.Decimal(14, 4)
+  expected_amount                                Decimal?            @db.Decimal(14, 4)
+  counted_amount                                 Decimal?            @db.Decimal(14, 4)
+  opened_at                                      DateTime            @db.Timestamptz(6)
+  closed_at                                      DateTime?           @db.Timestamptz(6)
+  created_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  deleted_at                                     DateTime?           @db.Timestamptz(6)
+  cash_movements                                 cash_movements[]
+  cash_registers                                 cash_registers      @relation(fields: [tenant_id, cash_register_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  closed_by_user users?              @relation("cash_sessions_tenant_id_closed_byTousers", fields: [tenant_id, closed_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants                                        tenants             @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  opened_by_user users               @relation("cash_sessions_tenant_id_opened_byTousers", fields: [tenant_id, opened_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_returns                                   sale_returns[]
+  sales                                          sales[]
+
+  @@unique([tenant_id, cash_register_id], map: "cash_sessions_tenant_id_cash_register_id_idx1", where: raw("(status = 'open'::cash_session_status)"))
+  @@unique([tenant_id, id])
+  @@index([tenant_id, cash_register_id])
+  @@index([tenant_id, closed_by])
+  @@index([tenant_id, opened_by])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model categories {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id        String       @db.Uuid
+  parent_id        String?      @db.Uuid
+  name             String
+  created_at       DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime     @default(now()) @db.Timestamptz(6)
+  deleted_at       DateTime?    @db.Timestamptz(6)
+  tenants          tenants      @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  categories       categories?  @relation("categoriesTocategories", fields: [tenant_id, parent_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  other_categories categories[] @relation("categoriesTocategories")
+  products         products[]
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, parent_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customers {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id       String          @db.Uuid
+  full_name       String
+  document_type   String?
+  document_number String?
+  tax_id          String?
+  email           String?
+  phone           String?
+  address         String?
+  birth_date      DateTime?       @db.Date
+  credit_limit    Decimal         @default(0) @db.Decimal(14, 4)
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime        @default(now()) @db.Timestamptz(6)
+  deleted_at      DateTime?       @db.Timestamptz(6)
+  tenants         tenants         @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  prescriptions   prescriptions[]
+  sales           sales[]
+
+  @@unique([tenant_id, id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model goods_receipt_items {
+  id                     String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id              String                @db.Uuid
+  goods_receipt_id       String                @db.Uuid
+  purchase_order_item_id String?               @db.Uuid
+  presentation_id        String                @db.Uuid
+  lot_id                 String?               @db.Uuid
+  quantity               Decimal               @db.Decimal(14, 3)
+  unit_cost              Decimal               @db.Decimal(14, 4)
+  created_at             DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at             DateTime?             @db.Timestamptz(6)
+  tenants                tenants               @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  goods_receipts         goods_receipts        @relation(fields: [tenant_id, goods_receipt_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  product_lots           product_lots?         @relation(fields: [tenant_id, lot_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  product_presentations  product_presentations @relation(fields: [tenant_id, presentation_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order_items   purchase_order_items? @relation(fields: [tenant_id, purchase_order_item_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, goods_receipt_id])
+  @@index([tenant_id, lot_id])
+  @@index([tenant_id, presentation_id])
+  @@index([tenant_id, purchase_order_item_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model goods_receipts {
+  id                      String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id               String                @db.Uuid
+  branch_id               String                @db.Uuid
+  supplier_id             String                @db.Uuid
+  purchase_order_id       String?               @db.Uuid
+  received_by             String                @db.Uuid
+  supplier_invoice_number String?
+  received_at             DateTime              @db.Timestamptz(6)
+  total                   Decimal               @default(0) @db.Decimal(14, 4)
+  created_at              DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at              DateTime?             @db.Timestamptz(6)
+  goods_receipt_items     goods_receipt_items[]
+  branches                branches              @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants                 tenants               @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_orders         purchase_orders?      @relation(fields: [tenant_id, purchase_order_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users                   users                 @relation(fields: [tenant_id, received_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  suppliers               suppliers             @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, purchase_order_id])
+  @@index([tenant_id, received_by])
+  @@index([tenant_id, supplier_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model invoices {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String         @db.Uuid
+  sale_id        String         @db.Uuid
+  sale_return_id String?        @db.Uuid
+  document_type  String
+  series         String?
+  number         String
+  status         invoice_status @default(pending)
+  fiscal_data    Json
+  issued_at      DateTime?      @db.Timestamptz(6)
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime       @default(now()) @db.Timestamptz(6)
+  deleted_at     DateTime?      @db.Timestamptz(6)
+  tenants        tenants        @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sales          sales          @relation(fields: [tenant_id, sale_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_returns   sale_returns?  @relation(fields: [tenant_id, sale_return_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, sale_id])
+  @@index([tenant_id, sale_return_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model laboratories {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String     @db.Uuid
+  name       String
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at DateTime   @default(now()) @db.Timestamptz(6)
+  deleted_at DateTime?  @db.Timestamptz(6)
+  tenants    tenants    @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products   products[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, name], map: "laboratories_tenant_id_name_idx", where: raw("(deleted_at IS NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payments {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String         @db.Uuid
+  sale_id    String         @db.Uuid
+  method     payment_method
+  amount     Decimal        @db.Decimal(14, 4)
+  reference  String?
+  created_at DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at DateTime       @default(now()) @db.Timestamptz(6)
+  deleted_at DateTime?      @db.Timestamptz(6)
+  tenants    tenants        @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sales      sales          @relation(fields: [tenant_id, sale_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, sale_id])
+}
+
+model plans {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String    @unique(map: "plans_name_idx", where: raw("(deleted_at IS NULL)"))
+  max_branches  Int
+  max_users     Int
+  monthly_price Decimal   @db.Decimal(14, 4)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at    DateTime? @db.Timestamptz(6)
+  tenants       tenants[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model prescription_items {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id           String        @db.Uuid
+  prescription_id     String        @db.Uuid
+  product_id          String        @db.Uuid
+  quantity_prescribed Decimal       @db.Decimal(14, 3)
+  quantity_dispensed  Decimal       @default(0) @db.Decimal(14, 3)
+  instructions        String?
+  created_at          DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime      @default(now()) @db.Timestamptz(6)
+  deleted_at          DateTime?     @db.Timestamptz(6)
+  tenants             tenants       @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  prescriptions       prescriptions @relation(fields: [tenant_id, prescription_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  products            products      @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_items          sale_items[]
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, prescription_id])
+  @@index([tenant_id, product_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model prescriptions {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id          String               @db.Uuid
+  customer_id        String               @db.Uuid
+  doctor_name        String
+  doctor_license     String
+  number             String?
+  issued_at          DateTime             @db.Date
+  expires_at         DateTime?            @db.Date
+  attachment_url     String?
+  created_at         DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime             @default(now()) @db.Timestamptz(6)
+  deleted_at         DateTime?            @db.Timestamptz(6)
+  prescription_items prescription_items[]
+  customers          customers            @relation(fields: [tenant_id, customer_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants            tenants              @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, customer_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model product_ingredients {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id            String             @db.Uuid
+  product_id           String             @db.Uuid
+  active_ingredient_id String             @db.Uuid
+  strength             String?
+  created_at           DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime           @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?          @db.Timestamptz(6)
+  active_ingredients   active_ingredients @relation(fields: [tenant_id, active_ingredient_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants              tenants            @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products             products           @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, active_ingredient_id])
+  @@index([tenant_id, product_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model product_lots {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id            String                 @db.Uuid
+  product_id           String                 @db.Uuid
+  lot_number           String
+  expiry_date          DateTime?              @db.Date
+  manufacture_date     DateTime?              @db.Date
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?              @db.Timestamptz(6)
+  goods_receipt_items  goods_receipt_items[]
+  tenants              tenants                @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products             products               @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_item_lots       sale_item_lots[]
+  stock                stock[]
+  stock_movements      stock_movements[]
+  stock_transfer_items stock_transfer_items[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, product_id, lot_number], map: "product_lots_tenant_id_product_id_lot_number_idx")
+  @@index([tenant_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model product_presentations {
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id              String                 @db.Uuid
+  product_id             String                 @db.Uuid
+  name                   String
+  units_per_presentation Decimal                @db.Decimal(14, 3)
+  barcode                String?
+  sale_price             Decimal                @db.Decimal(14, 4)
+  is_default             Boolean                @default(false)
+  created_at             DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at             DateTime?              @db.Timestamptz(6)
+  branch_prices          branch_prices[]
+  goods_receipt_items    goods_receipt_items[]
+  tenants                tenants                @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products               products               @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order_items   purchase_order_items[]
+  sale_items             sale_items[]
+
+  @@unique([tenant_id, barcode], map: "product_presentations_tenant_id_barcode_idx", where: raw("(deleted_at IS NULL)"))
+  @@unique([tenant_id, id])
+  @@index([tenant_id, product_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model products {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id             String                  @db.Uuid
+  category_id           String?                 @db.Uuid
+  laboratory_id         String?                 @db.Uuid
+  tax_id                String?                 @db.Uuid
+  sku                   String
+  name                  String
+  description           String?
+  pharmaceutical_form   String?
+  concentration         String?
+  health_registration   String?
+  base_unit             String
+  dispense_type         dispense_type
+  requires_lot          Boolean                 @default(true)
+  requires_cold_chain   Boolean                 @default(false)
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?               @db.Timestamptz(6)
+  branch_products       branch_products[]
+  prescription_items    prescription_items[]
+  product_ingredients   product_ingredients[]
+  product_lots          product_lots[]
+  product_presentations product_presentations[]
+  categories            categories?             @relation(fields: [tenant_id, category_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants               tenants                 @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  laboratories          laboratories?           @relation(fields: [tenant_id, laboratory_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  taxes                 taxes?                  @relation(fields: [tenant_id, tax_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock                 stock[]
+  stock_movements       stock_movements[]
+  stock_transfer_items  stock_transfer_items[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, sku], map: "products_tenant_id_sku_idx", where: raw("(deleted_at IS NULL)"))
+  @@index([tenant_id, category_id])
+  @@index([tenant_id, laboratory_id])
+  @@index([tenant_id, tax_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model purchase_order_items {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id             String                @db.Uuid
+  purchase_order_id     String                @db.Uuid
+  presentation_id       String                @db.Uuid
+  quantity              Decimal               @db.Decimal(14, 3)
+  unit_cost             Decimal               @db.Decimal(14, 4)
+  created_at            DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?             @db.Timestamptz(6)
+  goods_receipt_items   goods_receipt_items[]
+  tenants               tenants               @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_presentations product_presentations @relation(fields: [tenant_id, presentation_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_orders       purchase_orders       @relation(fields: [tenant_id, purchase_order_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, presentation_id])
+  @@index([tenant_id, purchase_order_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model purchase_orders {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id            String                 @db.Uuid
+  branch_id            String                 @db.Uuid
+  supplier_id          String                 @db.Uuid
+  created_by           String                 @db.Uuid
+  number               String
+  status               purchase_status        @default(draft)
+  expected_date        DateTime?              @db.Date
+  total                Decimal                @default(0) @db.Decimal(14, 4)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?              @db.Timestamptz(6)
+  goods_receipts       goods_receipts[]
+  purchase_order_items purchase_order_items[]
+  branches             branches               @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users                users                  @relation(fields: [tenant_id, created_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants              tenants                @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  suppliers            suppliers              @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, number], map: "purchase_orders_tenant_id_number_idx", where: raw("(deleted_at IS NULL)"))
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, created_by])
+  @@index([tenant_id, supplier_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model refresh_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique(map: "refresh_tokens_token_hash_idx")
+  expires_at DateTime  @db.Timestamptz(6)
+  revoked_at DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  tenants    tenants   @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users      users     @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model roles {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id   String       @db.Uuid
+  name        String
+  permissions Json
+  created_at  DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime     @default(now()) @db.Timestamptz(6)
+  deleted_at  DateTime?    @db.Timestamptz(6)
+  tenants     tenants      @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_roles  user_roles[]
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, name], map: "roles_tenant_id_name_idx", where: raw("(deleted_at IS NULL)"))
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sale_item_lots {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id         String              @db.Uuid
+  sale_item_id      String              @db.Uuid
+  lot_id            String?             @db.Uuid
+  quantity          Decimal             @db.Decimal(14, 3)
+  unit_cost         Decimal             @db.Decimal(14, 4)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime            @default(now()) @db.Timestamptz(6)
+  deleted_at        DateTime?           @db.Timestamptz(6)
+  tenants           tenants             @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_lots      product_lots?       @relation(fields: [tenant_id, lot_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_items        sale_items          @relation(fields: [tenant_id, sale_item_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_return_items sale_return_items[]
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, lot_id])
+  @@index([tenant_id, sale_item_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sale_items {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id             String                @db.Uuid
+  sale_id               String                @db.Uuid
+  presentation_id       String                @db.Uuid
+  prescription_item_id  String?               @db.Uuid
+  quantity              Decimal               @db.Decimal(14, 3)
+  unit_price            Decimal               @db.Decimal(14, 4)
+  discount              Decimal               @default(0) @db.Decimal(14, 4)
+  tax_rate              Decimal               @db.Decimal(6, 4)
+  total                 Decimal               @default(0) @db.Decimal(14, 4)
+  created_at            DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?             @db.Timestamptz(6)
+  sale_item_lots        sale_item_lots[]
+  tenants               tenants               @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  prescription_items    prescription_items?   @relation(fields: [tenant_id, prescription_item_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  product_presentations product_presentations @relation(fields: [tenant_id, presentation_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sales                 sales                 @relation(fields: [tenant_id, sale_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, prescription_item_id])
+  @@index([tenant_id, presentation_id])
+  @@index([tenant_id, sale_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sale_return_items {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id        String         @db.Uuid
+  sale_return_id   String         @db.Uuid
+  sale_item_lot_id String         @db.Uuid
+  quantity         Decimal        @db.Decimal(14, 3)
+  amount           Decimal        @db.Decimal(14, 4)
+  restock          Boolean        @default(true)
+  created_at       DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime       @default(now()) @db.Timestamptz(6)
+  deleted_at       DateTime?      @db.Timestamptz(6)
+  tenants          tenants        @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale_item_lots   sale_item_lots @relation(fields: [tenant_id, sale_item_lot_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_returns     sale_returns   @relation(fields: [tenant_id, sale_return_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, sale_item_lot_id])
+  @@index([tenant_id, sale_return_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sale_returns {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id         String              @db.Uuid
+  sale_id           String              @db.Uuid
+  cash_session_id   String?             @db.Uuid
+  user_id           String              @db.Uuid
+  reason            String
+  total             Decimal             @default(0) @db.Decimal(14, 4)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime            @default(now()) @db.Timestamptz(6)
+  deleted_at        DateTime?           @db.Timestamptz(6)
+  invoices          invoices[]
+  sale_return_items sale_return_items[]
+  cash_sessions     cash_sessions?      @relation(fields: [tenant_id, cash_session_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants           tenants             @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sales             sales               @relation(fields: [tenant_id, sale_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users             users               @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, cash_session_id])
+  @@index([tenant_id, sale_id])
+  @@index([tenant_id, user_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sales {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id       String         @db.Uuid
+  branch_id       String         @db.Uuid
+  cash_session_id String?        @db.Uuid
+  customer_id     String?        @db.Uuid
+  user_id         String         @db.Uuid
+  number          String
+  status          sale_status    @default(draft)
+  is_request      Boolean        @default(false)
+  order_status    String?
+  order_status_history order_status_history[]
+  subtotal        Decimal        @default(0) @db.Decimal(14, 4)
+  discount_total  Decimal        @default(0) @db.Decimal(14, 4)
+  tax_total       Decimal        @default(0) @db.Decimal(14, 4)
+  total           Decimal        @default(0) @db.Decimal(14, 4)
+  completed_at    DateTime?      @db.Timestamptz(6)
+  created_at      DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime       @default(now()) @db.Timestamptz(6)
+  deleted_at      DateTime?      @db.Timestamptz(6)
+  invoices        invoices[]
+  payments        payments[]
+  sale_items      sale_items[]
+  sale_returns    sale_returns[]
+  branches        branches       @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_sessions   cash_sessions? @relation(fields: [tenant_id, cash_session_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  customers       customers?     @relation(fields: [tenant_id, customer_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants         tenants        @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           users          @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, branch_id, number], map: "sales_tenant_id_branch_id_number_idx", where: raw("(deleted_at IS NULL)"))
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, cash_session_id])
+  @@index([tenant_id, customer_id])
+  @@index([tenant_id, user_id])
+}
+
+model schema_migrations {
+  name       String    @id
+  applied_at DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model stock {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id    String        @db.Uuid
+  branch_id    String        @db.Uuid
+  product_id   String        @db.Uuid
+  lot_id       String?       @db.Uuid
+  quantity     Decimal       @db.Decimal(14, 3)
+  avg_cost     Decimal       @default(0) @db.Decimal(14, 4)
+  created_at   DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime      @default(now()) @db.Timestamptz(6)
+  deleted_at   DateTime?     @db.Timestamptz(6)
+  branches     branches      @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants      tenants       @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_lots product_lots? @relation(fields: [tenant_id, lot_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  products     products      @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, branch_id, product_id, lot_id], map: "stock_tenant_id_branch_id_product_id_lot_id_idx")
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, lot_id])
+  @@index([tenant_id, product_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model stock_movements {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id      String        @db.Uuid
+  branch_id      String        @db.Uuid
+  product_id     String        @db.Uuid
+  lot_id         String?       @db.Uuid
+  user_id        String        @db.Uuid
+  type           movement_type
+  quantity       Decimal       @db.Decimal(14, 3)
+  unit_cost      Decimal?      @db.Decimal(14, 4)
+  reference_type String?
+  reference_id   String?       @db.Uuid
+  reason         String?
+  created_at     DateTime      @default(now()) @db.Timestamptz(6)
+  branches       branches      @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants        tenants       @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_lots   product_lots? @relation(fields: [tenant_id, lot_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  products       products      @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users          users         @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, created_at])
+  @@index([tenant_id, lot_id])
+  @@index([tenant_id, product_id])
+  @@index([tenant_id, user_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model stock_transfer_items {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id         String          @db.Uuid
+  transfer_id       String          @db.Uuid
+  product_id        String          @db.Uuid
+  lot_id            String?         @db.Uuid
+  quantity_sent     Decimal         @db.Decimal(14, 3)
+  quantity_received Decimal?        @db.Decimal(14, 3)
+  created_at        DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime        @default(now()) @db.Timestamptz(6)
+  deleted_at        DateTime?       @db.Timestamptz(6)
+  tenants           tenants         @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_lots      product_lots?   @relation(fields: [tenant_id, lot_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  products          products        @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_transfers   stock_transfers @relation(fields: [tenant_id, transfer_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, lot_id])
+  @@index([tenant_id, product_id])
+  @@index([tenant_id, transfer_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model stock_transfers {
+  id                                                          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id                                                   String                 @db.Uuid
+  from_branch_id                                              String                 @db.Uuid
+  to_branch_id                                                String                 @db.Uuid
+  created_by                                                  String                 @db.Uuid
+  received_by                                                 String?                @db.Uuid
+  status                                                      transfer_status        @default(draft)
+  sent_at                                                     DateTime?              @db.Timestamptz(6)
+  received_at                                                 DateTime?              @db.Timestamptz(6)
+  created_at                                                  DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at                                                  DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at                                                  DateTime?              @db.Timestamptz(6)
+  stock_transfer_items                                        stock_transfer_items[]
+  created_by_user           users                  @relation("stock_transfers_tenant_id_created_byTousers", fields: [tenant_id, created_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants                                                     tenants                @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  from_branch branches               @relation("stock_transfers_tenant_id_from_branch_idTobranches", fields: [tenant_id, from_branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  received_by_user          users?                 @relation("stock_transfers_tenant_id_received_byTousers", fields: [tenant_id, received_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  to_branch   branches               @relation("stock_transfers_tenant_id_to_branch_idTobranches", fields: [tenant_id, to_branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, created_by])
+  @@index([tenant_id, from_branch_id])
+  @@index([tenant_id, received_by])
+  @@index([tenant_id, to_branch_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model suppliers {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id          String            @db.Uuid
+  name               String
+  tax_id             String?
+  contact_name       String?
+  email              String?
+  phone              String?
+  address            String?
+  payment_terms_days Int               @default(0)
+  is_active          Boolean           @default(true)
+  created_at         DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime          @default(now()) @db.Timestamptz(6)
+  deleted_at         DateTime?         @db.Timestamptz(6)
+  goods_receipts     goods_receipts[]
+  purchase_orders    purchase_orders[]
+  tenants            tenants           @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model taxes {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String     @db.Uuid
+  name       String
+  rate       Decimal    @db.Decimal(6, 4)
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at DateTime   @default(now()) @db.Timestamptz(6)
+  deleted_at DateTime?  @db.Timestamptz(6)
+  products   products[]
+  tenants    tenants    @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@unique([tenant_id, name], map: "taxes_tenant_id_name_idx", where: raw("(deleted_at IS NULL)"))
+}
+
+model tenants {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id               String                  @db.Uuid
+  name                  String
+  slug                  String                  @unique(map: "tenants_slug_idx", where: raw("(deleted_at IS NULL)"))
+  legal_name            String?
+  tax_id                String?
+  country_code          String                  @db.Char(2)
+  currency              String                  @db.Char(3)
+  timezone              String
+  status                tenant_status           @default(trial)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?               @db.Timestamptz(6)
+  active_ingredients    active_ingredients[]
+  audit_logs            audit_logs[]
+  branch_prices         branch_prices[]
+  branch_products       branch_products[]
+  branches              branches[]
+  cash_movements        cash_movements[]
+  cash_registers        cash_registers[]
+  cash_sessions         cash_sessions[]
+  categories            categories[]
+  customers             customers[]
+  goods_receipt_items   goods_receipt_items[]
+  goods_receipts        goods_receipts[]
+  invoices              invoices[]
+  laboratories          laboratories[]
+  payments              payments[]
+  prescription_items    prescription_items[]
+  prescriptions         prescriptions[]
+  product_ingredients   product_ingredients[]
+  product_lots          product_lots[]
+  product_presentations product_presentations[]
+  products              products[]
+  purchase_order_items  purchase_order_items[]
+  purchase_orders       purchase_orders[]
+  refresh_tokens        refresh_tokens[]
+  roles                 roles[]
+  sale_item_lots        sale_item_lots[]
+  sale_items            sale_items[]
+  sale_return_items     sale_return_items[]
+  sale_returns          sale_returns[]
+  sales                 sales[]
+  stock                 stock[]
+  stock_movements       stock_movements[]
+  stock_transfer_items  stock_transfer_items[]
+  stock_transfers       stock_transfers[]
+  suppliers             suppliers[]
+  taxes                 taxes[]
+  plans                 plans                   @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_roles            user_roles[]
+  users                 users[]
+
+  @@index([plan_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_roles {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String    @db.Uuid
+  user_id    String    @db.Uuid
+  role_id    String    @db.Uuid
+  branch_id  String?   @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at DateTime? @db.Timestamptz(6)
+  branches   branches? @relation(fields: [tenant_id, branch_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenants    tenants   @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  roles      roles     @relation(fields: [tenant_id, role_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users      users     @relation(fields: [tenant_id, user_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, id])
+  @@index([tenant_id, branch_id])
+  @@index([tenant_id, role_id])
+  @@index([tenant_id, user_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  order_status_history order_status_history[]
+  id                                                           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id                                                    String            @db.Uuid
+  email                                                        String            @db.Citext
+  password_hash                                                String
+  full_name                                                    String
+  professional_license                                         String?
+  is_active                                                    Boolean           @default(true)
+  last_login_at                                                DateTime?         @db.Timestamptz(6)
+  created_at                                                   DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at                                                   DateTime          @default(now()) @db.Timestamptz(6)
+  deleted_at                                                   DateTime?         @db.Timestamptz(6)
+  audit_logs                                                   audit_logs[]
+  cash_movements                                               cash_movements[]
+  cash_sessions_cash_sessions_tenant_id_closed_byTousers       cash_sessions[]   @relation("cash_sessions_tenant_id_closed_byTousers")
+  cash_sessions_cash_sessions_tenant_id_opened_byTousers       cash_sessions[]   @relation("cash_sessions_tenant_id_opened_byTousers")
+  goods_receipts                                               goods_receipts[]
+  purchase_orders                                              purchase_orders[]
+  refresh_tokens                                               refresh_tokens[]
+  sale_returns                                                 sale_returns[]
+  sales                                                        sales[]
+  stock_movements                                              stock_movements[]
+  stock_transfers_stock_transfers_tenant_id_created_byTousers  stock_transfers[] @relation("stock_transfers_tenant_id_created_byTousers")
+  stock_transfers_stock_transfers_tenant_id_received_byTousers stock_transfers[] @relation("stock_transfers_tenant_id_received_byTousers")
+  user_roles                                                   user_roles[]
+  tenants                                                      tenants           @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenant_id, email], map: "users_tenant_id_email_idx", where: raw("(deleted_at IS NULL)"))
+  @@unique([tenant_id, id])
+}
+
+enum cash_session_status {
+  open
+  closed
+}
+
+enum dispense_type {
+  otc
+  prescription
+  controlled
+}
+
+enum invoice_status {
+  pending
+  issued
+  rejected
+  voided
+}
+
+enum movement_type {
+  purchase
+  sale
+  sale_return
+  purchase_return
+  transfer_out
+  transfer_in
+  adjustment
+  expiry
+  damage
+}
+
+enum payment_method {
+  cash
+  card
+  bank_transfer
+  insurance
+  credit
+  other
+}
+
+enum purchase_status {
+  draft
+  sent
+  partial
+  received
+  cancelled
+}
+
+enum sale_status {
+  draft
+  completed
+  voided
+  partially_returned
+  returned
+}
+
+enum tenant_status {
+  trial
+  active
+  suspended
+  cancelled
+}
+
+enum transfer_status {
+  draft
+  in_transit
+  received
+  cancelled
+}
+
+model order_status_history {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenant_id  String   @db.Uuid
+  sale_id    String   @db.Uuid
+  status     String
+  changed_by String   @db.Uuid
+  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  sales      sales    @relation(fields: [tenant_id, sale_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users      users    @relation(fields: [tenant_id, changed_by], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenant_id, sale_id])
+}

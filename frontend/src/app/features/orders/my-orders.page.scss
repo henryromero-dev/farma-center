@@ -1,0 +1,133 @@
+@use '../../../styles/index' as *;
+
+$card: 12px;
+
+.orders {
+  @include flex-column($spacing-md);
+  max-width: 900px;
+  margin: 0 auto;
+  padding: $spacing-lg;
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: 24px;
+    font-weight: $font-weight-black;
+    color: $color-ink;
+  }
+
+  &__list {
+    @include flex-column($spacing-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    @include empty-state;
+    background: $color-bg-card;
+    border-radius: $card !important;
+  }
+}
+
+.order {
+  padding: $spacing-lg;
+  background: $color-bg-card;
+  border-radius: $card !important;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $spacing-sm;
+  }
+
+  &__number {
+    font-family: $font-family-display;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-black;
+    color: $color-ink;
+  }
+
+  &__meta {
+    flex: 1;
+    color: $color-text-muted;
+  }
+
+  &__total {
+    font-size: $font-size-xl;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__items {
+    margin: $spacing-xs 0 $spacing-md;
+    color: $color-text-muted;
+  }
+
+  &__cancelled {
+    margin: 0;
+    font-weight: $font-weight-bold;
+    color: $color-error;
+  }
+}
+
+.track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__step {
+    @include flex-column($spacing-2xs);
+    position: relative;
+    flex: 1;
+    align-items: center;
+    font-size: $font-size-xs;
+    text-align: center;
+    color: $color-text-light;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 11px;
+      right: 50%;
+      width: 100%;
+      height: 3px;
+      background: $color-bg-tertiary;
+    }
+
+    &:first-child::before {
+      display: none;
+    }
+
+    &--done {
+      font-weight: $font-weight-bold;
+      color: $color-ink;
+    }
+
+    &--done::before {
+      background: $color-primary;
+    }
+  }
+
+  &__dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: $color-bg-tertiary;
+    border-radius: 999px !important;
+  }
+
+  &__step--done &__dot {
+    color: var(--mat-sys-on-primary);
+    background: $color-primary-dark;
+  }
+
+  &__check {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}

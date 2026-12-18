@@ -1,0 +1,105 @@
+<div class="shell">
+  <header class="shell__bar">
+    <button matButton type="button" class="shell__brand tone--inverse" (click)="go('home')">
+      <svg class="shell__logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect class="shell__logo-tile" width="32" height="32" rx="9" />
+        <path class="shell__logo-cross" d="M13 6h6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-5H7a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h5V7a1 1 0 0 1 1-1Z" />
+        <g transform="rotate(-45 16 16)">
+          <rect class="shell__logo-pill" x="9" y="12.5" width="14" height="7" rx="3.5" />
+          <path class="shell__logo-half" d="M16 12.5h3.5a3.5 3.5 0 0 1 0 7H16Z" />
+        </g>
+      </svg>
+      <span class="shell__wordmark">Farma<span class="shell__wordmark-accent">Center</span></span>
+    </button>
+
+    <nav class="menu-bar" [attr.aria-label]="t('messages.main_menu')">
+      @for (menu of menus(); track menu.id) {
+        <button
+          matButton
+          type="button"
+          #menuTrigger="matMenuTrigger"
+          class="menu-bar__item"
+          [matMenuTriggerFor]="dropdown"
+          [attr.aria-keyshortcuts]="'Alt+' + menu.key.toUpperCase()"
+          (mouseenter)="hover(menuTrigger)"
+        >
+          {{ t('menus.' + menu.id) }}
+        </button>
+        <mat-menu #dropdown="matMenu" [hasBackdrop]="false">
+          @for (item of menu.screens; track item.id) {
+            <button mat-menu-item type="button" (click)="go(item.id)">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ t('screens.' + item.id) }}</span>
+            </button>
+          }
+        </mat-menu>
+      }
+    </nav>
+
+    <span class="shell__spacer"></span>
+
+    <button matIconButton type="button" class="shell__icon" [attr.aria-label]="t('actions.go_to')" (click)="palette()">
+      <mat-icon>search</mat-icon>
+    </button>
+    <button matButton type="button" class="menu-bar__item" [matMenuTriggerFor]="branchMenu">
+      <mat-icon>store</mat-icon>{{ auth.branch()?.name }}
+    </button>
+    <mat-menu #branchMenu="matMenu">
+      @for (branch of auth.profile()?.branches; track branch.id) {
+        <button mat-menu-item type="button" (click)="auth.selectBranch(branch.id)">
+          <mat-icon>{{ branch.id === auth.branchId() ? 'check' : 'store' }}</mat-icon>
+          <span>{{ branch.name }}</span>
+        </button>
+      }
+    </mat-menu>
+    <button matButton type="button" class="menu-bar__item" [matMenuTriggerFor]="userMenu">
+      <mat-icon>account_circle</mat-icon>{{ auth.profile()?.full_name }}
+    </button>
+    <mat-menu #userMenu="matMenu">
+      @for (theme of allThemes; track theme) {
+        <button mat-menu-item type="button" (click)="themes.use(theme)">
+          <mat-icon>{{ themes.theme() === theme ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+          <span>{{ t('themes.' + theme) }}</span>
+        </button>
+      }
+      <mat-divider />
+      <button mat-menu-item type="button" (click)="go('settings')">
+        <mat-icon>settings</mat-icon><span>{{ t('screens.settings') }}</span>
+      </button>
+      <button mat-menu-item type="button" (click)="logout()">
+        <mat-icon>logout</mat-icon><span>{{ t('actions.logout') }}</span>
+      </button>
+    </mat-menu>
+  </header>
+
+  <div class="tab-bar">
+    <ul class="tab-bar__list">
+      @for (tab of tabs.tabs(); track tab) {
+        <li class="tab-bar__tab" [class.tab-bar__tab--active]="tab === tabs.active()">
+          <button type="button" class="tab-bar__title" [attr.aria-current]="tab === tabs.active() ? 'page' : null" (click)="go(tab)">
+            <mat-icon class="tab-bar__icon">{{ icon(tab) }}</mat-icon>
+            {{ t('screens.' + tab) }}
+          </button>
+          <button type="button" class="tab-bar__close" [attr.aria-label]="t('actions.close') + ' ' + t('screens.' + tab)" (click)="close(tab)">
+            <mat-icon class="tab-bar__icon">close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="tab-bar__shortcuts">
+      @for (item of shortcuts(); track item.id) {
+        <button matButton type="button" (click)="go(item.id)">
+          <mat-icon>{{ item.icon }}</mat-icon>{{ t('screens.' + item.id) }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <main class="shell__workspace" tabindex="0">
+    @for (tab of tabs.tabs(); track tab) {
+      <div class="shell__panel" [hidden]="tab !== tabs.active()">
+        <app-screen-host [screenId]="tab" [active]="tab === tabs.active()" />
+      </div>
+    }
+  </main>
+</div>

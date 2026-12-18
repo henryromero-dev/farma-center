@@ -1,0 +1,98 @@
+@use '../index' as *;
+
+.form-lines {
+  grid-column: 1 / -1;
+  margin: 0 0 $spacing-md;
+  padding: 0;
+  border: 0;
+
+  &__legend {
+    margin-bottom: $spacing-xs;
+    font-weight: $font-weight-bold;
+  }
+
+  &__item {
+    @include flex-row($spacing-xs, flex-start);
+    margin-bottom: $spacing-xs;
+    padding: $spacing-sm $spacing-sm 0;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+
+    > .form-grid {
+      flex: 1;
+    }
+  }
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+}
+
+.stat {
+  padding: $spacing-md $spacing-lg;
+  background: $color-bg-card;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+
+  &__label {
+    margin: 0;
+    color: $color-text-muted;
+  }
+
+  &__value {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: $spacing-2xs $spacing-md;
+  margin: 0 0 $spacing-md;
+
+  &__term {
+    color: $color-text-muted;
+  }
+
+  &__value {
+    margin: 0;
+  }
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt,
+  .receipt * {
+    visibility: visible;
+  }
+
+  .receipt {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    color: #000;
+  }
+}
+
+.panel,
+.card {
+  .data-table__wrapper {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

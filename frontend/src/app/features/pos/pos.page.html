@@ -1,0 +1,176 @@
+<section class="pos">
+  <h1 class="visually-hidden">{{ t('screens.pos') }}</h1>
+
+  <div class="pos__main">
+    <div class="pos__finder">
+      <label class="scanner">
+        <mat-icon class="scanner__icon" aria-hidden="true">qr_code_scanner</mat-icon>
+        <input
+          #searchBox
+          class="scanner__input"
+          autocomplete="off"
+          [placeholder]="t('actions.scan')"
+          [attr.aria-label]="t('actions.scan')"
+          (input)="type(searchBox.value)"
+          (keydown.enter)="enter()"
+          (keydown.arrowdown)="move($event, 1)"
+          (keydown.arrowup)="move($event, -1)"
+          (keydown.escape)="pos.results.set([])"
+        />
+        <kbd class="scanner__key">Enter</kbd>
+      </label>
+
+      @if (pos.results().length) {
+        <ul class="pos__results">
+          @for (result of pos.results(); track result.presentation_id; let index = $index) {
+            <li>
+              <button
+                type="button"
+                class="product-option"
+                [class.product-option--highlighted]="index === highlighted()"
+                [disabled]="+result.available <= 0"
+                (click)="choose(result)"
+              >
+                <span class="avatar" aria-hidden="true">{{ result.name.charAt(0) }}</span>
+                <span class="product-option__text">
+                  <span class="product-option__name">{{ result.name }} · {{ result.presentation }}</span>
+                  <span class="product-option__meta">
+                    {{ t('messages.in_stock', { quantity: +result.available }) }}
+                    @if (result.dispense_type !== 'otc') {
+                      <span class="tag tag--warning">{{ t('enums.' + result.dispense_type) }}</span>
+                    }
+                  </span>
+                </span>
+                <span class="product-option__price">{{ money(result.price) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <ul class="cart" [attr.aria-label]="t('fields.items')">
+      @for (line of pos.lines(); track line.product.presentation_id) {
+        <li class="item" [class.item--blocked]="line.product.dispense_type !== 'otc' && !line.prescriptionItemId">
+          <span class="avatar" aria-hidden="true">{{ line.product.name.charAt(0) }}</span>
+          <span class="item__text">
+            <span class="item__name">{{ line.product.name }} · {{ line.product.presentation }}</span>
+            <span class="item__meta">
+              {{ money(line.price) }}
+              @if (+line.quantity * +line.product.units_per_presentation > +line.product.available) {
+                <span class="tag tag--danger">{{ t('messages.not_enough') }}</span>
+              }
+            </span>
+          </span>
+
+          <span class="quantity">
+            <button type="button" class="quantity__button" [attr.aria-label]="t('actions.less')" (click)="step(line, -1)">−</button>
+            <input
+              #quantity
+              class="quantity__value"
+              inputmode="decimal"
+              [value]="line.quantity"
+              [attr.aria-label]="t('fields.quantity')"
+              (change)="pos.update(line.product.presentation_id, { quantity: quantity.value })"
+            />
+            <button type="button" class="quantity__button" [attr.aria-label]="t('actions.more')" (click)="step(line, 1)">+</button>
+          </span>
+
+          @if (auth.can('sales:discount')) {
+            <label class="discount">
+              <span class="discount__label">{{ t('fields.discount') }}</span>
+              <input
+                #discount
+                class="discount__value"
+                inputmode="decimal"
+                [value]="line.discount"
+                (change)="pos.update(line.product.presentation_id, { discount: discount.value })"
+              />
+            </label>
+          }
+
+          <strong class="item__total">{{ lineTotal(line) }}</strong>
+          <button matIconButton type="button" class="item__remove" [attr.aria-label]="t('actions.remove_line')" (click)="pos.remove(line.product.presentation_id)">
+            <mat-icon>close</mat-icon>
+          </button>
+
+          @if (line.product.dispense_type !== 'otc') {
+            <mat-form-field class="item__prescription compact-field" subscriptSizing="dynamic">
+              <mat-label>{{ t('fields.prescription') }}</mat-label>
+              <mat-select
+                [value]="line.prescriptionItemId"
+                (selectionChange)="pos.update(line.product.presentation_id, { prescriptionItemId: $event.value })"
+              >
+                @for (option of prescriptionsFor(line); track option.id) {
+                  <mat-option [value]="option.id">{{ option.label }}</mat-option>
+                } @empty {
+                  <mat-option disabled>{{ t('messages.no_prescription') }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+        </li>
+      } @empty {
+        <li class="cart__empty">
+          <span class="cart__empty-badge" aria-hidden="true"><mat-icon>shopping_basket</mat-icon></span>
+          <p class="cart__empty-title">{{ t('messages.empty_cart') }}</p>
+          @if (sellers().length) {
+            <p class="cart__empty-hint">{{ t('messages.best_sellers') }}</p>
+            <div class="cart__sellers">
+              @for (name of sellers(); track name) {
+                <button type="button" class="seller" (click)="lookUp(name)">{{ name }}</button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <aside class="checkout">
+    <div class="customer">
+      <mat-form-field class="full-width" subscriptSizing="dynamic">
+        <mat-label>{{ t('fields.customer') }}</mat-label>
+        <mat-select [value]="pos.customerId()" (selectionChange)="pos.selectCustomer($event.value)">
+          <mat-option value="">{{ t('messages.walk_in') }}</mat-option>
+          @for (customer of pos.customers(); track customer.id) {
+            <mat-option [value]="customer.id">{{ customer.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="ticket">
+      <p class="ticket__register" [class.ticket__register--closed]="!pos.session()">
+        <span class="ticket__dot" aria-hidden="true"></span>
+        {{ t(pos.session() ? 'messages.register_open' : 'messages.no_register') }}
+      </p>
+      @if (!pos.session() && auth.can('cash:write')) {
+        <button type="button" class="ticket__link" (click)="openRegister()">{{ t('actions.open_register') }}</button>
+      }
+
+      <dl class="ticket__summary">
+        <dt>{{ t('fields.subtotal') }}</dt>
+        <dd>{{ money(pos.totals().subtotal) }}</dd>
+        <dt>{{ t('fields.discount') }}</dt>
+        <dd>{{ money(pos.totals().discount) }}</dd>
+        <dt>{{ t('fields.tax_total') }}</dt>
+        <dd>{{ money(pos.totals().tax) }}</dd>
+      </dl>
+
+      <p class="ticket__label">{{ t('fields.total') }}</p>
+      <p class="ticket__total" aria-live="polite">{{ money(pos.totals().total) }}</p>
+
+      <button type="button" class="ticket__charge" [disabled]="!pos.ready() || charging()" (click)="charge()">
+        {{ t('actions.charge') }}
+        <kbd class="ticket__key">F9</kbd>
+      </button>
+      @if (pos.lines().length) {
+        @if (pos.blocker(); as blocker) {
+          <p class="ticket__blocker" role="status">{{ t('messages.' + blocker.key, { name: blocker.name }) }}</p>
+        }
+        <button type="button" class="ticket__link" (click)="pos.clear()">{{ t('actions.clear') }}</button>
+      }
+    </div>
+  </aside>
+</section>

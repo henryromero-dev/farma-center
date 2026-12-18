@@ -1,0 +1,540 @@
+{
+  "database": "postgresql",
+  "version": "0.1.0",
+  "conventions": {
+    "multitenancy": "Shared database. Every business table carries tenant_id and is protected by Row Level Security.",
+    "isolation": "Foreign keys between tenant tables are composite (tenant_id, x_id) -> (tenant_id, id), so tenants cannot reference each other.",
+    "standard_columns": "Every table has id uuid pk. Except insert-only ones (stock_movements, audit_logs), also created_at, updated_at and deleted_at (soft delete).",
+    "quantities": "numeric(14,3), always in the product's base unit.",
+    "money": "numeric(14,4)",
+    "syntax": "'type [null] [unique] [-> table]'. Without 'null' the column is required. Uniques are per tenant."
+  },
+  "enums": {
+    "tenant_status": [
+      "trial",
+      "active",
+      "suspended",
+      "cancelled"
+    ],
+    "dispense_type": [
+      "otc",
+      "prescription",
+      "controlled"
+    ],
+    "movement_type": [
+      "purchase",
+      "sale",
+      "sale_return",
+      "purchase_return",
+      "transfer_out",
+      "transfer_in",
+      "adjustment",
+      "expiry",
+      "damage"
+    ],
+    "purchase_status": [
+      "draft",
+      "sent",
+      "partial",
+      "received",
+      "cancelled"
+    ],
+    "sale_status": [
+      "draft",
+      "completed",
+      "voided",
+      "partially_returned",
+      "returned"
+    ],
+    "transfer_status": [
+      "draft",
+      "in_transit",
+      "received",
+      "cancelled"
+    ],
+    "cash_session_status": [
+      "open",
+      "closed"
+    ],
+    "payment_method": [
+      "cash",
+      "card",
+      "bank_transfer",
+      "insurance",
+      "credit",
+      "other"
+    ],
+    "invoice_status": [
+      "pending",
+      "issued",
+      "rejected",
+      "voided"
+    ]
+  },
+  "tables": {
+    "plans": {
+      "scope": "platform",
+      "columns": {
+        "name": "text unique",
+        "max_branches": "int",
+        "max_users": "int",
+        "monthly_price": "money"
+      }
+    },
+    "tenants": {
+      "scope": "platform",
+      "columns": {
+        "plan_id": "uuid -> plans",
+        "name": "text",
+        "slug": "text unique",
+        "legal_name": "text null",
+        "tax_id": "text null",
+        "country_code": "char(2)",
+        "currency": "char(3)",
+        "timezone": "text",
+        "status": "tenant_status"
+      }
+    },
+    "branches": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "code": "text unique",
+        "name": "text",
+        "address": "text null",
+        "phone": "text null",
+        "health_license": "text null",
+        "is_active": "bool"
+      }
+    },
+    "cash_registers": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "name": "text",
+        "is_active": "bool"
+      }
+    },
+    "users": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "email": "citext unique",
+        "password_hash": "text",
+        "full_name": "text",
+        "professional_license": "text null",
+        "is_active": "bool",
+        "last_login_at": "timestamptz null"
+      }
+    },
+    "roles": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "name": "text unique",
+        "permissions": "jsonb"
+      }
+    },
+    "user_roles": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "user_id": "uuid -> users",
+        "role_id": "uuid -> roles",
+        "branch_id": "uuid null -> branches"
+      },
+      "notes": "branch_id null = the role applies to every branch."
+    },
+    "categories": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "parent_id": "uuid null -> categories",
+        "name": "text"
+      }
+    },
+    "laboratories": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "name": "text unique"
+      }
+    },
+    "active_ingredients": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "name": "text unique"
+      }
+    },
+    "taxes": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "name": "text unique",
+        "rate": "numeric(6,4)"
+      }
+    },
+    "products": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "category_id": "uuid null -> categories",
+        "laboratory_id": "uuid null -> laboratories",
+        "tax_id": "uuid null -> taxes",
+        "sku": "text unique",
+        "name": "text",
+        "description": "text null",
+        "pharmaceutical_form": "text null",
+        "concentration": "text null",
+        "health_registration": "text null",
+        "base_unit": "text",
+        "dispense_type": "dispense_type",
+        "requires_lot": "bool",
+        "requires_cold_chain": "bool",
+        "is_active": "bool"
+      }
+    },
+    "product_ingredients": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "product_id": "uuid -> products",
+        "active_ingredient_id": "uuid -> active_ingredients",
+        "strength": "text null"
+      },
+      "notes": "Allows suggesting generics and equivalents."
+    },
+    "product_presentations": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "product_id": "uuid -> products",
+        "name": "text",
+        "units_per_presentation": "quantity",
+        "barcode": "text null unique",
+        "sale_price": "money",
+        "is_default": "bool"
+      },
+      "notes": "Box, blister or unit. Stock is deducted in the base unit."
+    },
+    "branch_products": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "product_id": "uuid -> products",
+        "min_stock": "quantity",
+        "max_stock": "quantity null",
+        "shelf_location": "text null"
+      },
+      "unique": [
+        [
+          "tenant_id",
+          "branch_id",
+          "product_id"
+        ]
+      ]
+    },
+    "branch_prices": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "presentation_id": "uuid -> product_presentations",
+        "sale_price": "money"
+      },
+      "unique": [
+        [
+          "tenant_id",
+          "branch_id",
+          "presentation_id"
+        ]
+      ],
+      "notes": "Only when a branch overrides the general price."
+    },
+    "product_lots": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "product_id": "uuid -> products",
+        "lot_number": "text",
+        "expiry_date": "date null",
+        "manufacture_date": "date null"
+      },
+      "unique": [
+        [
+          "tenant_id",
+          "product_id",
+          "lot_number"
+        ]
+      ]
+    },
+    "stock": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "product_id": "uuid -> products",
+        "lot_id": "uuid null -> product_lots",
+        "quantity": "quantity",
+        "avg_cost": "money"
+      },
+      "unique": [
+        [
+          "tenant_id",
+          "branch_id",
+          "product_id",
+          "lot_id"
+        ]
+      ],
+      "notes": "Current balance, updated in the same transaction as stock_movements. CHECK quantity >= 0. The unique uses NULLS NOT DISTINCT. Sales follow FEFO."
+    },
+    "stock_movements": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "product_id": "uuid -> products",
+        "lot_id": "uuid null -> product_lots",
+        "user_id": "uuid -> users",
+        "type": "movement_type",
+        "quantity": "quantity",
+        "unit_cost": "money null",
+        "reference_type": "text null",
+        "reference_id": "uuid null",
+        "reason": "text null",
+        "created_at": "timestamptz"
+      },
+      "notes": "Immutable ledger. Positive quantity = in, negative = out."
+    },
+    "stock_transfers": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "from_branch_id": "uuid -> branches",
+        "to_branch_id": "uuid -> branches",
+        "created_by": "uuid -> users",
+        "received_by": "uuid null -> users",
+        "status": "transfer_status",
+        "sent_at": "timestamptz null",
+        "received_at": "timestamptz null"
+      }
+    },
+    "stock_transfer_items": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "transfer_id": "uuid -> stock_transfers",
+        "product_id": "uuid -> products",
+        "lot_id": "uuid null -> product_lots",
+        "quantity_sent": "quantity",
+        "quantity_received": "quantity null"
+      }
+    },
+    "suppliers": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "name": "text",
+        "tax_id": "text null",
+        "contact_name": "text null",
+        "email": "text null",
+        "phone": "text null",
+        "address": "text null",
+        "payment_terms_days": "int",
+        "is_active": "bool"
+      }
+    },
+    "purchase_orders": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "supplier_id": "uuid -> suppliers",
+        "created_by": "uuid -> users",
+        "number": "text unique",
+        "status": "purchase_status",
+        "expected_date": "date null",
+        "total": "money"
+      }
+    },
+    "purchase_order_items": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "purchase_order_id": "uuid -> purchase_orders",
+        "presentation_id": "uuid -> product_presentations",
+        "quantity": "quantity",
+        "unit_cost": "money"
+      }
+    },
+    "goods_receipts": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "supplier_id": "uuid -> suppliers",
+        "purchase_order_id": "uuid null -> purchase_orders",
+        "received_by": "uuid -> users",
+        "supplier_invoice_number": "text null",
+        "received_at": "timestamptz",
+        "total": "money"
+      }
+    },
+    "goods_receipt_items": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "goods_receipt_id": "uuid -> goods_receipts",
+        "purchase_order_item_id": "uuid null -> purchase_order_items",
+        "presentation_id": "uuid -> product_presentations",
+        "lot_id": "uuid null -> product_lots",
+        "quantity": "quantity",
+        "unit_cost": "money"
+      },
+      "notes": "quantity is in presentations; it enters stock converted to the base unit."
+    },
+    "customers": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "full_name": "text",
+        "document_type": "text null",
+        "document_number": "text null",
+        "tax_id": "text null",
+        "email": "text null",
+        "phone": "text null",
+        "address": "text null",
+        "birth_date": "date null",
+        "credit_limit": "money"
+      }
+    },
+    "prescriptions": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "customer_id": "uuid -> customers",
+        "doctor_name": "text",
+        "doctor_license": "text",
+        "number": "text null",
+        "issued_at": "date",
+        "expires_at": "date null",
+        "attachment_url": "text null"
+      },
+      "notes": "Holds health data: restrict by permission and audit reads."
+    },
+    "prescription_items": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "prescription_id": "uuid -> prescriptions",
+        "product_id": "uuid -> products",
+        "quantity_prescribed": "quantity",
+        "quantity_dispensed": "quantity",
+        "instructions": "text null"
+      }
+    },
+    "cash_sessions": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "cash_register_id": "uuid -> cash_registers",
+        "opened_by": "uuid -> users",
+        "closed_by": "uuid null -> users",
+        "status": "cash_session_status",
+        "opening_amount": "money",
+        "expected_amount": "money null",
+        "counted_amount": "money null",
+        "opened_at": "timestamptz",
+        "closed_at": "timestamptz null"
+      }
+    },
+    "cash_movements": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "cash_session_id": "uuid -> cash_sessions",
+        "user_id": "uuid -> users",
+        "amount": "money",
+        "reason": "text"
+      },
+      "notes": "Cash in and out that are not sales."
+    },
+    "sales": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "branch_id": "uuid -> branches",
+        "cash_session_id": "uuid null -> cash_sessions",
+        "customer_id": "uuid null -> customers",
+        "user_id": "uuid -> users",
+        "number": "text",
+        "status": "sale_status",
+        "subtotal": "money",
+        "discount_total": "money",
+        "tax_total": "money",
+        "total": "money",
+        "completed_at": "timestamptz null"
+      },
+      "unique": [
+        [
+          "tenant_id",
+          "branch_id",
+          "number"
+        ]
+      ]
+    },
+    "sale_items": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "sale_id": "uuid -> sales",
+        "presentation_id": "uuid -> product_presentations",
+        "prescription_item_id": "uuid null -> prescription_items",
+        "quantity": "quantity",
+        "unit_price": "money",
+        "discount": "money",
+        "tax_rate": "numeric(6,4)",
+        "total": "money"
+      },
+      "notes": "Price and tax are copied at sale time to keep history."
+    },
+    "sale_item_lots": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "sale_item_id": "uuid -> sale_items",
+        "lot_id": "uuid null -> product_lots",
+        "quantity": "quantity",
+        "unit_cost": "money"
+      },
+      "notes": "One line may consume several lots. Needed for recalls and margins."
+    },
+    "payments": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "sale_id": "uuid -> sales",
+        "method": "payment_method",
+        "amount": "money",
+        "reference": "text null"
+      }
+    },
+    "sale_returns": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "sale_id": "uuid -> sales",
+        "cash_session_id": "uuid null -> cash_sessions",
+        "user_id": "uuid -> users",
+        "reason": "text",
+        "total": "money"
+      }
+    },
+    "sale_return_items": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "sale_return_id": "uuid -> sale_returns",
+        "sale_item_lot_id": "uuid -> sale_item_lots",
+        "quantity": "quantity",
+        "amount": "money",
+        "restock": "bool"
+      }
+    },
+    "invoices": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "sale_id": "uuid -> sales",
+        "sale_return_id": "uuid null -> sale_returns",
+        "document_type": "text",
+        "series": "text null",
+        "number": "text",
+        "status": "invoice_status",
+        "fiscal_data": "jsonb",
+        "issued_at": "timestamptz null"
+      },
+      "notes": "Generic on purpose: adjusted to the country's electronic invoicing."
+    },
+    "audit_logs": {
+      "columns": {
+        "tenant_id": "uuid -> tenants",
+        "user_id": "uuid null -> users",
+        "branch_id": "uuid null -> branches",
+        "action": "text",
+        "entity": "text",
+        "entity_id": "uuid null",
+        "changes": "jsonb null",
+        "ip": "inet null",
+        "created_at": "timestamptz"
+      }
+    }
+  }
+}

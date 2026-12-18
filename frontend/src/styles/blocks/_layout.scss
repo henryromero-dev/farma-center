@@ -1,0 +1,390 @@
+@use '../index' as *;
+
+.panel {
+  background: $color-bg-card;
+  border: 1px solid $color-border;
+  border-radius: var(--panel-radius, #{$radius-lg});
+  box-shadow: var(--panel-shadow, #{$shadow-sm});
+  margin-bottom: $spacing-lg;
+  overflow: hidden;
+
+  &__header {
+    @include flex-row($spacing-sm);
+    justify-content: space-between;
+    margin: 0;
+    padding: $spacing-sm $spacing-md;
+    font-family: $font-family-display;
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+    color: $color-ink;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__body {
+    padding: $spacing-lg;
+
+    @include respond-below($breakpoint-sm) {
+      padding: $spacing-md;
+    }
+  }
+}
+
+.tool-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $spacing-2xs;
+
+  &__label {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-text-light;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-bg-secondary;
+  }
+
+  &__button {
+    --mat-icon-button-state-layer-size: 36px;
+    --mat-icon-button-icon-size: 20px;
+    padding: 8px;
+    border-radius: $radius-xs;
+
+    &--active {
+      --mat-icon-button-icon-color: #{$color-bg-card};
+      background: $color-ink;
+    }
+
+    &--danger {
+      --mat-icon-button-icon-color: #{$color-error};
+    }
+  }
+
+  &__option {
+    --mat-button-text-container-height: 32px;
+    --mat-button-text-label-text-color: #{$color-text};
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 $spacing-xs;
+    border-radius: $radius-xs;
+
+    &--active {
+      --mat-button-text-label-text-color: #{$color-bg-card};
+      background: $color-ink;
+    }
+  }
+}
+
+.page {
+  position: relative;
+  padding: $spacing-lg;
+  max-width: 1320px;
+  margin: 0 auto;
+
+  @include respond-below($breakpoint-md) {
+    padding: $spacing-lg $spacing-md;
+  }
+
+  &__header {
+    @include flex-row($spacing-md);
+    flex-wrap: wrap;
+    margin-bottom: $spacing-lg;
+
+    @include respond-below($breakpoint-md) {
+      gap: $spacing-sm;
+    }
+
+    > .mat-mdc-button-base,
+    > .mat-mdc-slide-toggle {
+      @include respond-below($breakpoint-md) {
+        flex: 1 1 auto;
+      }
+    }
+
+    &--sticky {
+      @include respond-above($breakpoint-md) {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        margin: (-$spacing-xl) (-$spacing-lg) $spacing-lg;
+        padding: $spacing-sm $spacing-lg;
+        background: color-mix(in srgb, #{$color-bg-secondary} 94%, transparent);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 1px 0 $color-border;
+      }
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: 22px;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.02em;
+    color: $color-ink;
+
+    @include respond-below($breakpoint-md) {
+      flex: 1 1 100%;
+    }
+
+    @include respond-below($breakpoint-sm) {
+      font-size: $font-size-xl;
+    }
+  }
+
+  &__spacer {
+    flex: 1;
+
+    @include respond-below($breakpoint-md) {
+      display: none;
+    }
+  }
+
+  &__error {
+    margin: 0 0 $spacing-md;
+    padding: $spacing-sm $spacing-md;
+    color: $color-error;
+    background: color-mix(in srgb, #{$color-error} 8%, transparent);
+    border-radius: $radius-md;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 $spacing-md;
+
+  @include respond-above($breakpoint-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--3 {
+    @include respond-above($breakpoint-lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.data-table {
+  &__wrapper {
+    overflow-x: auto;
+    background: $color-bg-card;
+    border: 1px solid $color-border;
+    border-radius: var(--panel-radius, #{$radius-lg});
+    box-shadow: var(--panel-shadow, #{$shadow-sm});
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  &__head {
+    padding: $spacing-sm $spacing-md;
+    text-align: left;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-text-light;
+    background: $color-bg-secondary;
+    border-bottom: 1px solid $color-border;
+    white-space: nowrap;
+
+    &:last-child {
+      text-align: right;
+    }
+  }
+
+  &__row {
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: color-mix(in srgb, #{$color-primary-soft} 45%, transparent);
+    }
+
+    &:last-child > .data-table__cell {
+      border-bottom: 0;
+    }
+  }
+
+  &__cell {
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-base;
+    border-bottom: 1px solid $color-border;
+    vertical-align: middle;
+
+    &:first-child {
+      font-weight: $font-weight-semibold;
+    }
+
+    &--actions {
+      width: 120px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    &--numeric {
+      width: 128px;
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+  }
+
+  &__empty {
+    @include empty-state;
+  }
+
+  @include respond-below($breakpoint-md) {
+    &__table,
+    &__table tbody,
+    &__row,
+    &__cell {
+      display: block;
+    }
+
+    &__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    &__row {
+      padding: $spacing-sm $spacing-md;
+      border-bottom: 1px solid $color-border;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &:hover {
+        background: none;
+      }
+    }
+
+    &__cell {
+      @include flex-row($spacing-md);
+      padding: $spacing-2xs 0;
+      font-weight: $font-weight-regular;
+      text-align: right;
+      border-bottom: 0;
+      overflow-wrap: anywhere;
+
+      &:first-child {
+        font-weight: $font-weight-semibold;
+      }
+
+      &[data-label] {
+        justify-content: space-between;
+
+        &::before {
+          content: attr(data-label);
+          flex-shrink: 0;
+          font-size: $font-size-xs;
+          font-weight: $font-weight-bold;
+          letter-spacing: 0.06em;
+          text-align: left;
+          text-transform: uppercase;
+          color: $color-text-light;
+        }
+      }
+
+      &--actions {
+        justify-content: flex-end;
+        width: auto;
+        padding-top: $spacing-xs;
+      }
+
+      &--numeric {
+        width: auto;
+
+        .compact-field {
+          width: 120px;
+        }
+      }
+    }
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px $spacing-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  border-radius: $radius-pill;
+  background: $color-bg-tertiary;
+  color: $color-text-muted;
+
+  &--success {
+    background: color-mix(in srgb, #{$color-success} 12%, transparent);
+    color: $color-success;
+  }
+
+  &--warning {
+    background: $color-primary-soft;
+    color: $color-primary-dark;
+  }
+
+  &--danger {
+    background: color-mix(in srgb, #{$color-error} 12%, transparent);
+    color: $color-error;
+  }
+}
+
+.filters {
+  @include flex-row($spacing-md, flex-start);
+  flex-wrap: wrap;
+  margin-bottom: $spacing-lg;
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border: 1px solid $color-border;
+  border-radius: var(--panel-radius, #{$radius-lg});
+  box-shadow: var(--panel-shadow, #{$shadow-sm});
+
+  &__item {
+    flex: 1 1 200px;
+    min-width: 200px;
+
+    @include respond-below($breakpoint-sm) {
+      flex-basis: 100%;
+      min-width: 0;
+    }
+  }
+
+  &__submit {
+    height: 40px;
+
+    @include respond-below($breakpoint-sm) {
+      width: 100%;
+    }
+  }
+}
+
+/* A line of help under a title or a field: small and light, so it reads as an aside and not as content. */
+.hint {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $color-text-light;
+}

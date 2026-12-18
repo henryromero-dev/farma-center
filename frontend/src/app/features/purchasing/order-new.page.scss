@@ -1,0 +1,413 @@
+@use '../../../styles/index' as *;
+
+// Soft corners and no card borders, like the dashboard; !important outranks the global square reset.
+$card: 12px;
+$inner: 8px;
+
+.restock {
+  @include flex-column($spacing-md);
+  padding: $spacing-lg;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-md;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: 24px;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.02em;
+    color: $color-ink;
+  }
+
+  &__hint {
+    margin: $spacing-2xs 0 0;
+    color: $color-text-muted;
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+    gap: $spacing-md;
+    align-items: start;
+
+    @include respond-below($breakpoint-lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    @include flex-row($spacing-xs);
+    padding: 4px $spacing-sm 4px 4px;
+    font-weight: $font-weight-semibold;
+    color: $color-text-muted;
+    background: $color-bg-card;
+    border-radius: 999px !important;
+
+    &--done {
+      color: $color-ink;
+    }
+  }
+
+  &__dot {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font-size: $font-size-xs;
+    background: $color-bg-tertiary;
+    border-radius: 999px !important;
+  }
+
+  &__item--done &__dot {
+    color: $color-bg-card;
+    background: $color-success;
+  }
+
+  &__check {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.shelfboard {
+  @include flex-column($spacing-sm);
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-xs;
+  }
+
+  &__search {
+    @include flex-row($spacing-xs);
+    flex: 1 1 220px;
+    height: 40px;
+    padding: 0 $spacing-sm;
+    color: $color-text-muted;
+    background: $color-bg-card;
+    border-radius: $inner !important;
+
+    &:focus-within {
+      outline: 2px solid $color-primary;
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    color: $color-text;
+    background: none;
+    border: 0;
+    outline: 0;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: $spacing-sm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    @include empty-state;
+  }
+}
+
+.toggle {
+  @include button-reset;
+  height: 40px;
+  padding: 0 $spacing-md;
+  font-weight: $font-weight-semibold;
+  background: $color-bg-card;
+  border-radius: $inner !important;
+
+  &--on {
+    color: $color-white;
+    background: $color-nav-bg;
+  }
+}
+
+.product {
+  @include button-reset;
+  --tone: #{$color-primary};
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2xs;
+  width: 100%;
+  height: 100%;
+  padding: $spacing-md;
+  text-align: left;
+  background: $color-bg-card;
+  border-radius: $card !important;
+  transition: transform 0.15s;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &--low {
+    --tone: #{$color-error};
+  }
+
+  &--picked {
+    background: $color-primary-soft;
+  }
+
+  &__name {
+    padding-right: 36px;
+    font-weight: $font-weight-bold;
+    color: $color-ink;
+  }
+
+  &__stock {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__meter {
+    display: block;
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    background: $color-bg-tertiary;
+    border-radius: 3px !important;
+  }
+
+  &__level {
+    display: block;
+    height: 100%;
+    background: var(--tone);
+  }
+
+  &__suggestion {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: var(--tone);
+  }
+
+  &__add {
+    position: absolute;
+    top: $spacing-sm;
+    right: $spacing-sm;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--mat-sys-on-primary);
+    background: $color-primary-dark;
+    border-radius: $inner !important;
+  }
+}
+
+.sheet {
+  position: sticky;
+  top: $spacing-md;
+  padding: $spacing-lg;
+  background:
+    radial-gradient(circle at 8px 0, #{$color-bg} 6px, transparent 7px) top left / 22px 12px repeat-x,
+    $color-bg-card;
+  border-radius: 0 0 $card $card !important;
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-black;
+    color: $color-ink;
+  }
+
+  &__label {
+    margin: $spacing-md 0 $spacing-xs;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $color-text-light;
+  }
+
+  &__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-2xs;
+  }
+
+  &__date {
+    padding: 0 $spacing-xs;
+    font: inherit;
+    color: $color-text;
+    background: $color-bg;
+    border: 0;
+    border-radius: $inner !important;
+  }
+
+  &__lines {
+    margin: $spacing-md 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__empty {
+    @include flex-column($spacing-xs);
+    align-items: center;
+    padding: $spacing-xl;
+    text-align: center;
+    color: $color-text-light;
+    background: $color-bg;
+    border-radius: $card !important;
+  }
+
+  &__empty-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+  }
+
+  &__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 $spacing-md;
+
+    strong {
+      font-family: $font-family-display;
+      font-size: 32px;
+      font-weight: $font-weight-black;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-xs;
+  }
+}
+
+.pick {
+  @include button-reset;
+  @include flex-row($spacing-xs);
+  padding: 8px $spacing-sm;
+  font-weight: $font-weight-semibold;
+  background: $color-bg;
+  border-radius: $inner !important;
+
+  &--on {
+    color: var(--mat-sys-on-primary);
+    background: $color-primary-dark;
+  }
+
+  &__initial {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    color: $color-primary-dark;
+    background: $color-primary-soft;
+    border-radius: 6px !important;
+  }
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-xs;
+  padding: $spacing-sm;
+  background: $color-bg;
+  border-radius: $card !important;
+
+  &__name {
+    grid-column: span 2;
+    font-weight: $font-weight-bold;
+  }
+
+  &__remove {
+    justify-self: end;
+  }
+
+  &__select,
+  &__cost {
+    height: 36px;
+    min-width: 0;
+    padding: 0 $spacing-xs;
+    font: inherit;
+    color: $color-text;
+    background: $color-bg-card;
+    border: 2px solid transparent;
+    border-radius: $inner !important;
+  }
+
+  &__cost {
+    @include flex-row($spacing-2xs);
+    grid-column: span 2;
+    width: 120px;
+
+    &--missing {
+      border-color: $color-error;
+    }
+  }
+
+  &__input {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline: 0;
+  }
+
+  &__total {
+    justify-self: end;
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.stepper {
+  display: inline-flex;
+  grid-column: span 2;
+  justify-self: end;
+  overflow: hidden;
+  background: $color-bg-card;
+  border-radius: $inner !important;
+
+  &__button {
+    @include button-reset;
+    width: 36px;
+    height: 36px;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+  }
+
+  &__value {
+    width: 48px;
+    font: inherit;
+    font-weight: $font-weight-bold;
+    text-align: center;
+    color: $color-text;
+    background: none;
+    border: 0;
+  }
+}

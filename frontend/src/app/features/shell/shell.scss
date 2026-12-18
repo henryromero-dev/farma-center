@@ -1,0 +1,145 @@
+@use '../../../styles/index' as *;
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+
+  &__bar {
+    @include flex-row($spacing-xs);
+    flex-wrap: wrap;
+    min-height: 48px;
+    padding: $spacing-2xs $spacing-sm;
+    background: $color-nav-bg;
+  }
+
+  &__brand {
+    --mat-button-text-label-text-color: #{$color-nav-item-hover};
+    margin-right: $spacing-xs;
+    font-family: $font-family-display;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.02em;
+  }
+
+  &__logo {
+    width: 28px;
+    height: 28px;
+    margin-right: $spacing-xs;
+    vertical-align: middle;
+  }
+
+  &__logo-tile {
+    fill: $color-accent;
+  }
+
+  &__logo-cross,
+  &__logo-half {
+    fill: $color-nav-bg;
+  }
+
+  &__logo-pill {
+    fill: $color-white;
+  }
+
+  &__logo-half {
+    fill: $color-accent;
+  }
+
+  &__wordmark {
+    vertical-align: middle;
+  }
+
+  &__wordmark-accent {
+    color: $color-accent;
+  }
+
+  &__icon {
+    --mat-icon-button-icon-color: #{$color-nav-item};
+  }
+
+  &__spacer {
+    flex: 1;
+  }
+
+  &__workspace {
+    flex: 1;
+    overflow: auto;
+  }
+
+  &__panel {
+    min-height: 100%;
+  }
+}
+
+.menu-bar {
+  @include flex-row(2px);
+  flex-wrap: wrap;
+
+  &__item {
+    --mat-button-text-label-text-color: #{$color-nav-item};
+    --mat-button-text-icon-spacing: #{$spacing-2xs};
+
+    &:hover,
+    &[aria-expanded='true'] {
+      --mat-button-text-label-text-color: #{$color-nav-item-hover};
+      background: color-mix(in srgb, #{$color-white} 10%, transparent);
+    }
+  }
+}
+
+.tab-bar {
+  @include flex-row($spacing-md);
+  justify-content: space-between;
+  padding: 0 $spacing-sm;
+  background: $color-bg-card;
+  border-bottom: 1px solid $color-border;
+
+  &__list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+  }
+
+  &__tab {
+    display: flex;
+    align-items: center;
+    padding-right: $spacing-2xs;
+    border-bottom: 2px solid transparent;
+    color: $color-text-muted;
+
+    &--active {
+      color: $color-ink;
+      font-weight: $font-weight-semibold;
+      border-bottom-color: $color-primary;
+    }
+  }
+
+  &__title,
+  &__close {
+    @include button-reset;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px $spacing-xs 8px;
+    white-space: nowrap;
+  }
+
+  &__icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &__shortcuts {
+    --mat-button-text-label-text-color: #{$color-text};
+    @include flex-row($spacing-2xs);
+    white-space: nowrap;
+
+    @include respond-below($breakpoint-lg) {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,403 @@
+@use '../../../styles/index' as *;
+
+// Soft corners and no card borders, like the dashboard; !important outranks the global square reset.
+$card: 12px;
+$inner: 8px;
+
+.pos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: $spacing-md;
+  align-items: start;
+  padding: $spacing-lg;
+
+  @include respond-below($breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &__main {
+    @include flex-column($spacing-md);
+  }
+
+  &__finder {
+    position: relative;
+  }
+
+  &__results {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 20;
+    max-height: 380px;
+    margin: 6px 0 0;
+    padding: $spacing-2xs;
+    overflow-y: auto;
+    list-style: none;
+    background: $color-bg-card;
+    border: 1px solid $color-input-border;
+    border-radius: $card !important;
+  }
+}
+
+.scanner {
+  @include flex-row($spacing-sm);
+  height: 64px;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 2px solid transparent;
+  border-radius: $card !important;
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
+
+  &__icon {
+    color: $color-primary;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: $font-size-xl;
+    color: $color-text;
+    background: none;
+    border: 0;
+    outline: 0;
+  }
+
+  &__key {
+    padding: 2px $spacing-xs;
+    font-family: $font-family;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+    background: $color-bg;
+    border-radius: 6px !important;
+  }
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-family: $font-family-display;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-black;
+  color: $color-primary-dark;
+  background: $color-primary-soft;
+  border-radius: $inner !important;
+}
+
+.tag {
+  margin-left: $spacing-2xs;
+  padding: 1px $spacing-xs;
+  font-size: 11px;
+  font-weight: $font-weight-bold;
+  border-radius: 6px !important;
+
+  &--warning {
+    color: var(--color-warning);
+    background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  }
+
+  &--danger {
+    color: $color-error;
+    background: color-mix(in srgb, #{$color-error} 12%, transparent);
+  }
+}
+
+.product-option {
+  @include button-reset;
+  @include flex-row($spacing-sm);
+  width: 100%;
+  padding: $spacing-xs $spacing-sm;
+  text-align: left;
+  border-radius: $inner !important;
+
+  &:hover,
+  &--highlighted {
+    background: $color-primary-soft;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  &__text {
+    @include flex-column(2px);
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: $font-weight-semibold;
+  }
+
+  &__meta {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__price {
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.cart {
+  @include flex-column($spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__empty {
+    @include flex-column($spacing-xs);
+    align-items: center;
+    padding: $spacing-3xl $spacing-md;
+    text-align: center;
+    background: $color-bg-card;
+    border-radius: $card !important;
+  }
+
+  &__empty-badge {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    color: $color-primary-dark;
+    background: $color-primary-soft;
+    border-radius: 999px !important;
+  }
+
+  &__empty-title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-ink;
+  }
+
+  &__empty-hint {
+    margin: $spacing-md 0 0;
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__sellers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $spacing-xs;
+  }
+}
+
+.seller {
+  @include button-reset;
+  padding: $spacing-xs $spacing-md;
+  font-weight: $font-weight-semibold;
+  background: $color-bg;
+  border-radius: 999px !important;
+
+  &:hover {
+    background: $color-primary-soft;
+  }
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-card;
+  border-radius: $card !important;
+
+  &--blocked {
+    background: color-mix(in srgb, var(--color-warning) 9%, #{$color-bg-card});
+  }
+
+  &__text {
+    @include flex-column(2px);
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: $font-weight-bold;
+    color: $color-ink;
+  }
+
+  &__meta {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+
+  &__total {
+    min-width: 84px;
+    text-align: right;
+    font-family: $font-family-display;
+    font-size: $font-size-lg;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__prescription {
+    flex-basis: 100%;
+  }
+}
+
+.quantity {
+  display: inline-flex;
+  background: $color-bg;
+  border-radius: $inner !important;
+
+  &__button {
+    @include button-reset;
+    width: 38px;
+    height: 40px;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__value {
+    width: 48px;
+    font: inherit;
+    font-weight: $font-weight-bold;
+    text-align: center;
+    color: $color-text;
+    background: none;
+    border: 0;
+  }
+}
+
+.discount {
+  @include flex-column(0);
+  width: 76px;
+  padding: 2px $spacing-xs;
+  background: $color-bg;
+  border-radius: $inner !important;
+
+  &__label {
+    font-size: 10px;
+    color: $color-text-muted;
+  }
+
+  &__value {
+    width: 100%;
+    font: inherit;
+    color: $color-text;
+    background: none;
+    border: 0;
+  }
+}
+
+.checkout {
+  @include flex-column($spacing-md);
+  position: sticky;
+  top: $spacing-md;
+}
+
+.customer {
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border-radius: $card !important;
+}
+
+.ticket {
+  @include flex-column($spacing-xs);
+  padding: $spacing-lg;
+  color: $color-white;
+  background: $color-nav-bg;
+  border-radius: $card !important;
+
+  &__register {
+    @include flex-row($spacing-xs);
+    margin: 0;
+    font-size: $font-size-xs;
+    color: $color-nav-item;
+  }
+
+  &__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 999px !important;
+  }
+
+  &__register--closed &__dot {
+    background: #fbbf24;
+  }
+
+  &__summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: $spacing-2xs $spacing-md;
+    margin: $spacing-md 0;
+    color: $color-nav-item;
+
+    dd {
+      margin: 0;
+      color: $color-white;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__label {
+    margin: 0;
+    font-size: $font-size-xs;
+    color: $color-nav-item;
+  }
+
+  &__total {
+    margin: 0 0 $spacing-sm;
+    font-family: $font-family-display;
+    font-size: 48px;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  &__charge {
+    @include button-reset;
+    @include flex-row($spacing-sm);
+    justify-content: center;
+    height: 60px;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-black;
+    color: $color-nav-bg;
+    background: $color-accent;
+    border-radius: $card !important;
+
+    &:disabled {
+      cursor: default;
+      color: $color-nav-item;
+      background: color-mix(in srgb, #{$color-white} 12%, transparent);
+    }
+  }
+
+  &__key {
+    padding: 1px $spacing-xs;
+    font-family: $font-family;
+    font-size: $font-size-xs;
+    background: color-mix(in srgb, currentcolor 16%, transparent);
+    border-radius: 6px !important;
+  }
+
+  &__blocker {
+    margin: 0;
+    font-size: $font-size-sm;
+    text-align: center;
+    color: #fbbf24;
+  }
+
+  &__link {
+    @include button-reset;
+    align-self: center;
+    padding: $spacing-2xs;
+    font-weight: $font-weight-semibold;
+    color: $color-accent;
+  }
+}

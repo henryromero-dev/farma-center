@@ -1,0 +1,224 @@
+@use '../index' as *;
+
+.tone {
+  &--dark {
+    --mat-button-filled-container-color: #{$color-ink};
+    --mat-button-filled-label-text-color: #{$color-bg-card};
+    --mat-button-outlined-label-text-color: #{$color-ink};
+    --mat-button-outlined-outline-color: #{$color-ink};
+    --mat-icon-button-icon-color: #{$color-ink};
+  }
+
+  &--danger {
+    --mat-button-filled-container-color: #{$color-error};
+    --mat-button-filled-label-text-color: #{$color-bg-card};
+    --mat-button-outlined-label-text-color: #{$color-error};
+    --mat-button-outlined-outline-color: #{$color-error};
+    --mat-icon-button-icon-color: #{$color-error};
+  }
+
+  &--info {
+    --mat-icon-button-icon-color: #{$color-info};
+  }
+
+  &--inverse {
+    --mat-button-outlined-label-text-color: #{$color-nav-item};
+    --mat-button-outlined-outline-color: rgba(255, 255, 255, 0.25);
+  }
+}
+
+/* Modals: small corners, like the panels. The drawers below set their own shape. */
+.cdk-overlay-container {
+  --mat-dialog-container-shape: #{$radius-sm};
+}
+
+.compact-field {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  /* For a number in a narrow column: the field takes the width of its cell instead of the 180px Material gives it. */
+  &--narrow {
+    width: 100%;
+
+    .mat-mdc-form-field-infix {
+      width: auto;
+      min-width: 0;
+    }
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+/*
+ * Mega menu of the storefront navbar: every category, in columns that read top to bottom.
+ * Flat on purpose (a border instead of a shadow), like the rest of the storefront.
+ */
+.navbar-mega.mat-mdc-menu-panel {
+  --mat-menu-container-elevation-shadow: none;
+  --mat-menu-container-color: #{$color-bg-card};
+  --mat-menu-container-shape: #{$radius-lg};
+  --mat-menu-item-hover-state-layer-color: #{$color-primary-soft};
+  --mat-menu-item-focus-state-layer-color: #{$color-primary-soft};
+  width: min(760px, calc(100vw - #{$spacing-md}));
+  max-width: none;
+  margin-top: $spacing-xs;
+  box-shadow: none;
+  border: 1px solid $color-border;
+}
+
+/*
+ * The panel's content is a column, so each child fills the width the panel leaves it. Without this, the "see all" link
+ * below (Material gives every menu item `width: 100%`, plus its own side margins) is wider than the panel, and the
+ * panel, which scrolls, grows a horizontal scrollbar.
+ */
+.navbar-mega .mat-mdc-menu-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-mega__columns {
+  padding: $spacing-sm;
+  column-count: 3;
+  column-gap: $spacing-xs;
+}
+
+.navbar-mega__item.mat-mdc-menu-item {
+  min-height: 56px;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-md;
+  break-inside: avoid;
+
+  .mat-mdc-menu-item-text {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    min-width: 0;
+  }
+
+  &:hover .navbar-mega__name,
+  &:focus-visible .navbar-mega__name {
+    color: $color-primary;
+  }
+}
+
+.navbar-mega__thumb {
+  display: block;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  background: $color-bg-brand;
+  border-radius: $radius-md;
+
+  &--initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: $font-family-display;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-primary;
+    background: $color-primary-soft;
+  }
+}
+
+.navbar-mega__name {
+  overflow: hidden;
+  font-weight: $font-weight-semibold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.navbar-mega__note {
+  margin: 0;
+  padding: $spacing-md;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}
+
+.navbar-mega__all.mat-mdc-menu-item {
+  /* Not Material's 100%: the margins below must fit inside the panel, not add to its width. */
+  width: auto;
+  margin: $spacing-2xs $spacing-sm $spacing-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  border-top: 1px solid $color-border;
+  border-radius: 0 0 $radius-md $radius-md;
+}
+
+.categories-drawer-panel {
+  --mat-dialog-container-elevation-shadow: none;
+  --mat-dialog-container-shape: 0;
+  --mat-dialog-container-max-width: 100vw;
+  --mat-dialog-container-min-width: 0;
+  animation: categories-drawer-in 0.28s ease both;
+}
+
+@keyframes categories-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.notification-panel {
+  --mat-snack-bar-container-color: #{$color-ink};
+  --mat-snack-bar-supporting-text-color: #{$color-bg-card};
+  --mat-snack-bar-button-color: #{$color-accent};
+}
+
+.cart-toast-panel {
+  --mat-snack-bar-container-color: #{$color-ink};
+  --mat-snack-bar-container-shape: 0;
+  --mat-snack-bar-supporting-text-color: #{$color-bg-card};
+  max-width: min(380px, 100vw - 24px);
+  margin-top: $spacing-xl;
+  animation: cart-toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  .mdc-snackbar__surface {
+    padding: 0;
+  }
+
+  .mat-mdc-snack-bar-label {
+    padding: 0;
+  }
+}
+
+@keyframes cart-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+.cart-drawer-panel,
+.shop-filters-panel {
+  --mat-dialog-container-shape: 0;
+  --mat-dialog-container-max-width: 100vw;
+  --mat-dialog-container-min-width: 0;
+  animation: cart-drawer-in 0.28s ease both;
+}
+
+@keyframes cart-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-bg-card;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}

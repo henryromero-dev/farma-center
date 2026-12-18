@@ -1,0 +1,115 @@
+@use '../index' as *;
+
+.notices {
+  position: fixed;
+  inset: 72px $spacing-md auto auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+  }
+}
+
+.notice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 240px;
+  padding: $spacing-lg $spacing-md;
+  overflow: hidden;
+  text-align: center;
+  color: $color-text;
+  background: $color-bg-card;
+  border: 1px solid $color-border;
+  border-radius: 16px !important;
+  animation: notice-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+
+  --tone: #{$color-success};
+
+  &--error {
+    --tone: #{$color-error};
+  }
+
+  &__seal {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: $spacing-sm;
+    color: $color-bg-card;
+    background: var(--tone);
+    border: 6px solid color-mix(in srgb, var(--tone) 18%, #{$color-bg-card});
+    background-clip: padding-box;
+    border-radius: 50% !important;
+    animation: notice-seal 0.4s 0.1s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-display;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-black;
+    color: $color-ink;
+  }
+
+  &__message {
+    margin: $spacing-2xs 0 0;
+    color: $color-text-muted;
+  }
+
+  &__close {
+    @include button-reset;
+    position: absolute;
+    top: $spacing-xs;
+    right: $spacing-xs;
+    color: $color-text-light;
+
+    .mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+  }
+
+  &__timer {
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: var(--tone);
+    transform-origin: left;
+    animation: notice-timer linear forwards;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.92);
+  }
+}
+
+@keyframes notice-seal {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes notice-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice,
+  .notice__seal {
+    animation: none;
+  }
+}

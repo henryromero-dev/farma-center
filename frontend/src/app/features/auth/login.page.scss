@@ -1,0 +1,13 @@
+@use '../../../styles/index' as *;
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: $spacing-md;
+
+  &__card {
+    width: min(720px, 100%);
+    margin: 0;
+  }
+}

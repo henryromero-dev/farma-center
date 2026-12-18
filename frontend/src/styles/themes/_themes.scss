@@ -1,0 +1,159 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+$themes: (
+  'light': (
+    'type': light,
+    'primary': #2453d4,
+    'primary-dark': #1c43ad,
+    'primary-soft': #e4ebfc,
+    'accent': #8fb4ff,
+    'ink': #0f172a,
+    'text': #1e293b,
+    'text-muted': #475569,
+    'text-light': #55647a,
+    'border': #d8dde6,
+    'input-border': #b4bccb,
+    'bg': #f1f3f7,
+    'bg-card': #ffffff,
+    'bg-secondary': #f6f7fa,
+    'bg-tertiary': #e5e9f0,
+    'bg-brand': #dfe3ec,
+    'error': #b3261e,
+    'success': #0a6b46,
+    'warning': #8a4b00,
+    'info': #2453d4,
+    'nav-bg': #0f172a,
+    'nav-item': #b6c0d2,
+    'nav-item-hover': #ffffff,
+    'overlay': (rgba(15, 23, 42, 0.55)),
+  ),
+  'dark': (
+    'type': dark,
+    'primary': #7ea6ff,
+    'primary-dark': #9dbbff,
+    'primary-soft': #1c2a4d,
+    'accent': #8fb4ff,
+    'ink': #f4f6fb,
+    'text': #e3e8f2,
+    'text-muted': #a9b4c8,
+    'text-light': #93a0b6,
+    'border': #2a3142,
+    'input-border': #465067,
+    'bg': #0b0f19,
+    'bg-card': #131a28,
+    'bg-secondary': #182133,
+    'bg-tertiary': #232d42,
+    'bg-brand': #2a354c,
+    'error': #ff8a80,
+    'success': #5ddc9c,
+    'warning': #ffbf66,
+    'info': #9dbbff,
+    'nav-bg': #06090f,
+    'nav-item': #b6c0d2,
+    'nav-item-hover': #ffffff,
+    'overlay': (rgba(0, 0, 0, 0.65)),
+  ),
+  'graphite': (
+    'type': light,
+    'primary': #2b2f38,
+    'primary-dark': #181b22,
+    'primary-soft': #e8e9ed,
+    'accent': #ffcc4d,
+    'ink': #0f172a,
+    'text': #1e293b,
+    'text-muted': #475569,
+    'text-light': #55647a,
+    'border': #d8dde6,
+    'input-border': #b4bccb,
+    'bg': #f1f3f7,
+    'bg-card': #ffffff,
+    'bg-secondary': #f6f7fa,
+    'bg-tertiary': #e5e9f0,
+    'bg-brand': #dfe3ec,
+    'error': #b3261e,
+    'success': #0a6b46,
+    'warning': #8a4b00,
+    'info': #2453d4,
+    'nav-bg': #15171c,
+    'nav-item': #bcc0c9,
+    'nav-item-hover': #ffffff,
+    'overlay': (rgba(15, 23, 42, 0.55)),
+  ),
+  'plum': (
+    'type': light,
+    'primary': #6d28d9,
+    'primary-dark': #571fb0,
+    'primary-soft': #ece6fb,
+    'accent': #c4a8ff,
+    'ink': #0f172a,
+    'text': #1e293b,
+    'text-muted': #475569,
+    'text-light': #55647a,
+    'border': #d8dde6,
+    'input-border': #b4bccb,
+    'bg': #f1f3f7,
+    'bg-card': #ffffff,
+    'bg-secondary': #f6f7fa,
+    'bg-tertiary': #e5e9f0,
+    'bg-brand': #dfe3ec,
+    'error': #b3261e,
+    'success': #0a6b46,
+    'warning': #8a4b00,
+    'info': #2453d4,
+    'nav-bg': #1a0f33,
+    'nav-item': #b6c0d2,
+    'nav-item-hover': #ffffff,
+    'overlay': (rgba(15, 23, 42, 0.55)),
+  ),
+);
+
+@each $name, $theme in $themes {
+  html[data-theme='#{$name}'] {
+    color-scheme: map.get($theme, 'type');
+
+    @each $token, $value in map.remove($theme, 'type') {
+      --color-#{$token}: #{$value};
+    }
+
+    @include mat.theme(
+      (
+        color: (
+          primary: mat.$blue-palette,
+          theme-type: map.get($theme, 'type'),
+        ),
+        typography: (
+          plain-family: 'Inter Variable',
+          brand-family: 'Plus Jakarta Sans Variable',
+        ),
+        density: -2,
+      )
+    );
+
+    @include mat.theme-overrides(
+      (
+        primary: map.get($theme, 'primary-dark'),
+        on-primary: if(sass(map.get($theme, 'type') == dark): #{map.get($theme, 'bg')}; else: #ffffff),
+        surface: map.get($theme, 'bg-card'),
+        surface-container: map.get($theme, 'bg-card'),
+        surface-container-high: map.get($theme, 'bg-card'),
+        on-surface: map.get($theme, 'text'),
+        on-surface-variant: map.get($theme, 'text-muted'),
+        outline: map.get($theme, 'input-border'),
+        outline-variant: map.get($theme, 'border'),
+        error: map.get($theme, 'error'),
+      )
+    );
+
+    @include mat.button-overrides(
+      (
+        filled-container-shape: 8px,
+        outlined-container-shape: 8px,
+        text-container-shape: 8px,
+      )
+    );
+    @include mat.form-field-overrides((outlined-container-shape: 8px));
+    @include mat.dialog-overrides((container-shape: 0px));
+    @include mat.menu-overrides((container-shape: 0px));
+  }
+}
